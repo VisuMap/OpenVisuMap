@@ -117,25 +117,30 @@ def MainMain(menuKey):
 
 
 def ExploreMeanShift(pId):
-	info = MapInfo({'pId':pId})
+	info = MapInfo()
+	info.pId = pId
+	info.winSize = 9
+	info.gain = 0.05
+	info.steps = 20
 	bs = LoadChain(pId)
-	#cs.SmoothenSeq(bs, winSize=9)
-	bList = Interpolate(bs, intp=8, hidIntp=True)
-	mp = ShowBodyList( bList, normalize=False, info=info)
+	bs = Interpolate(bs, intp=8, hidIntp=True)
+	cs.SmoothenSeq(bs, winSize=14)
+	cs.NormalizeChain(bs, -1, hidIntp=True)
+	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
 	mp.CentralizeView()
-	vp = New.ValueSelector(0, 1000, 9, 'UpdateMeanShift()')
-	vp.Tag = [bs, mp]
-	vp.StepSize = 5
-	vp.OnClose('CloseLinkedViews()')
+	vp = New.ValueSelector(0, 1000, 0, 'UpdateMeanShift(pp)')
+	vp.Tag = [bs, mp, info]
+	vp.StepSize = 1
+	vp.OnClose('CloseLinkedViews()')	
 	vp.Show()
 
-def UpdateMeanShift():
-	vp = pp
-	bs, mp = vp.Tag
+def UpdateMeanShift(vp):
+	bs, mp, info = vp.Tag
 	bList = New.BodyListClone(bs)
-	cs.MeanShift(bList, int(vp.CurrentValue), 0.1, 5)
-	bList2 = Interpolate(bList, intp=8, hidIntp=True)
-	mp.MoveBodiesTo(bList2, 10, 20, 0, 0)
+	info.winSize = int(vp.CurrentValue)
+	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
+	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
+	info.Save(mp)
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
