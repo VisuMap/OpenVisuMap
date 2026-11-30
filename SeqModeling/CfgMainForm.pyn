@@ -134,15 +134,6 @@ def ExploreMeanShift(pId):
 	info.stepSz = 1
 	info.numFmt = 'f0'
 	info.varName = 'winSize'
-	def UpdateMeanShift(vp):
-		bs, mp, info = vp.Tag
-		bList = New.BodyListClone(bs)	
-		curV = vp.CurrentValue
-		if vp.NumberFormat == 'f0': curV = int(curV)
-		info.Set(info.varName, curV)
-		cs.MeanShift(bList, info.winSize, info.gain, info.steps)
-		mp.MoveBodiesTo(bList, 10, 20, 0, 0)
-		info.Save(mp)
 	vp = New.ValueSelector(info.minV, info.maxV, info.Get(info.varName), 'UpdateMeanShift(pp)')
 	vp.StepSize = info.stepSz
 	vp.NumberFormat = info.numFmt
@@ -150,6 +141,16 @@ def ExploreMeanShift(pId):
 	vp.Show()
 	vp.Tag = [bs, mp, info]
 	UpdateMeanShift(vp)
+
+def UpdateMeanShift(vp):
+	bs, mp, info = vp.Tag
+	bList = New.BodyListClone(bs)	
+	curV = vp.CurrentValue
+	if vp.NumberFormat == 'f0': curV = int(curV)
+	info.Set(info.varName, curV)
+	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
+	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
+	info.Save(mp)
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
