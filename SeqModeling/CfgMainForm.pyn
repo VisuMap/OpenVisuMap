@@ -119,28 +119,37 @@ def MainMain(menuKey):
 def ExploreMeanShift(pId):
 	info = MapInfo()
 	info.pId = pId
-	info.winSize = 9
-	info.gain = 0.05
-	info.steps = 20
 	bs = LoadChain(pId)
 	bs = Interpolate(bs, intp=8, hidIntp=True)
 	cs.SmoothenSeq(bs, winSize=14)
 	cs.NormalizeChain(bs, -1, hidIntp=True)
 	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
 	mp.CentralizeView()
-	vp = New.ValueSelector(0, 1000, 0, 'UpdateMeanShift(pp)')
-	vp.Tag = [bs, mp, info]
-	vp.StepSize = 1
+
+	info.winSize = 50
+	info.gain = 0.25
+	info.steps = 10
+	info.minV = 0
+	info.maxV = 200
+	info.stepSz = 1
+	info.numFmt = 'f0'
+	info.varName = 'winSize'
+	def UpdateMeanShift(vp):
+		bs, mp, info = vp.Tag
+		bList = New.BodyListClone(bs)	
+		curV = vp.CurrentValue
+		if vp.NumberFormat == 'f0': curV = int(curV)
+		info.Set(info.varName, curV)
+		cs.MeanShift(bList, info.winSize, info.gain, info.steps)
+		mp.MoveBodiesTo(bList, 10, 20, 0, 0)
+		info.Save(mp)
+	vp = New.ValueSelector(info.minV, info.maxV, info.Get(info.varName), 'UpdateMeanShift(pp)')
+	vp.StepSize = info.stepSz
+	vp.NumberFormat = info.numFmt
 	vp.OnClose('CloseLinkedViews()')	
 	vp.Show()
-
-def UpdateMeanShift(vp):
-	bs, mp, info = vp.Tag
-	bList = New.BodyListClone(bs)
-	info.winSize = int(vp.CurrentValue)
-	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
-	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
-	info.Save(mp)
+	vp.Tag = [bs, mp, info]
+	UpdateMeanShift(vp)
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
@@ -359,8 +368,13 @@ def NewBarView(vList, info):
 
 def ExploreLocalVariance(pId):
 	INTP = 8
+	if type(pId) is str:
+		bList = LoadChain(pId)
+		bList = Interpolate(bList, intp=INTP, hidIntp=True)
+	else:
+		bList = pId
+		pId = 'xxxx'
 	info = MapInfo({'pId':pId, 'intp':INTP})
-	bList = Interpolate(LoadChain(pId), intp=INTP, hidIntp=True)
 	for b in bList: 
 		b.Type = 3 if b.Id[0] == 'i' else 15
 	cs.NormalizeChain(bList, -1, True)

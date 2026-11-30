@@ -48,7 +48,8 @@ def Map3DMain(menuKey):
 		case '<Init>':
 			SetupABC(pp)
 		case 'TT':
-			ShowSelectedSeq()
+			#ShowSelectedSeq()
+			ExploreLocalVariance(pp.BodyList)
 
 def Smoothen3DMap():
 	mp = pp
