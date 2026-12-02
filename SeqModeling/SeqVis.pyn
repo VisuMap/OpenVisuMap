@@ -311,9 +311,10 @@ class FastTsne():
 #-------------------- functions ----------------------------------------------------
 
 def CloseLinkedViews():
-	for f in pp.Tag:
-		if hasattr(f, 'Close'):
-			f.Close()
+	if type(pp.Tag) is list:
+		for f in pp.Tag:
+			if hasattr(f, 'Close'):
+				f.Close()
 
 def AssertSeqMap(pMap):
 	info = MapInfo(pMap.Description)

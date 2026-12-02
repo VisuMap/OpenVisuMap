@@ -1,5 +1,5 @@
 #MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
-# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ScMp Hx TT
+# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ScMp Hx MS TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
@@ -112,6 +112,8 @@ def MainMain(menuKey):
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
 			ExploreMeanShift(pId)
+		case 'MS':
+			MeanShiftSplit(pId)
 		case _:
 			DoSimpleMenues(menuKey, pId, pList)
 
@@ -141,6 +143,7 @@ def ExploreMeanShift(pId):
 	vp.Show()
 	vp.Tag = [bs, mp, info]
 	UpdateMeanShift(vp)
+	mp.ClickMenu('SeqVis/TT')
 
 def UpdateMeanShift(vp):
 	bs, mp, info = vp.Tag
@@ -151,6 +154,55 @@ def UpdateMeanShift(vp):
 	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
 	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
 	info.Save(mp)
+
+def MeanShiftIndexes(vs, vThr, minLen, maxLen):
+	idxList, L, k = [0], vs.Length, 0
+	while k < L:
+		if vs[k] > vThr:
+			v = vs[k]
+			for k1 in range(k+1, L):
+				if vs[k1] > v:
+					v = vs[k1]
+				else:
+					idxList.append(k1-1)
+					break
+			for k2 in range(k1, L):
+				if vs[k2] < vThr:
+					k = k2
+					break
+		else:
+			k += 1
+	idxList.append(L-1)
+	pairs = []
+	for k in range(1, len(idxList)):
+		p, q = idxList[k], idxList[k-1]
+		sz = p - q
+		if sz > minLen  and sz < maxLen:
+			pairs.append(q)
+			pairs.append(p)
+	return pairs
+
+def	MeanShiftSplit(pId):
+	info = MapInfo()
+	info.pId = pId
+	bs = LoadChain(pId)
+	bs = Interpolate(bs, intp=8, hidIntp=True)
+	cs.SmoothenSeq(bs, winSize=14)
+	cs.MeanShift(bs, 50, 0.25, 10)
+	mp = ShowBodyList(bs, normalize=True)
+	info.Save(mp)
+
+	vList = cs.LocalVariance(bs, winSize=24)
+	secList = MeanShiftIndexes(vList, vThr=28, minLen=400, maxLen=1000)
+	bv = NewBarView(bs, info)
+	bv.SetValues( vList )
+	bv.Tag = [mp]
+	gIdx = 0
+	for i in range(0, len(secList), 2):
+		for k in range(secList[i], secList[i+1]):
+			bv.ItemList[k].Group = gIdx
+		gIdx += 1
+	bv.Redraw()
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
@@ -390,8 +442,8 @@ def UpdateBarView():
 	bv, INTP, arg = pp, 8, vv.EventSource.Argument
 	mp, bList, winSize = bv.Tag
 	if arg == 0:
-		winSize = 4*INTP
-		bv.ReferenceValue = 42
+		winSize = 3*INTP
+		bv.ReferenceValue = 28
 	else:
 		if vv.ModifierKeys.ControlPressed:
 			bv.ReferenceValue -= 0.5 * arg
