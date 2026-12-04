@@ -1532,6 +1532,13 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
 
+def GetMeanShiftChains(bList):
+	bs = New.BodyListClone(bList)
+	cs.SmoothenSeq(bs, winSize=14)
+	cs.MeanShift(bs, 50, 0.25, 10)
+	vList = cs.LocalVariance(bs, winSize=24)
+	return cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=2000)
+
 def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0), repeats=1):
 	if map.Name != 'MainForm':
 		vv.Message('This operation is valid only for MainForm parent')
@@ -1542,7 +1549,12 @@ def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0),
 	minAngle = 85.0*math.pi/180
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
-		idxList = cs.BendChain(bList, 8, minAngle) if byBend else cs.FragmentChain(bList, ws)
+
+		#idxList = cs.BendChain(bList, 8, minAngle) if byBend else cs.FragmentChain(bList, ws)
+		idxList = GetMeanShiftChains(bList)
+		if idxList is None or len(idxList)==0:
+			continue
+
 		rowSec = cs.FragmentFT(bList, idxList, tm)
 		rowList.AddRange( rowSec )
 		nameList.extend([f'{pId}:{idxList[k]}:{idxList[k+1]}' for k in range(0, idxList.Count, 2)])
@@ -1551,6 +1563,10 @@ def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0),
 		if n % 100 == 0:
 			vv.Title = f'Extracted {n} chains out of {len(pList)}'
 		vv.DoEvents()
+
+	if rowList.Count == 0:
+		print('No data selected!')
+		return
 	nt = New.NumberTable( rowList.ToArray() )
 	for k, rs in enumerate(nt.RowSpecList):
 		rs.Id = nameList[k].replace(':', '_')

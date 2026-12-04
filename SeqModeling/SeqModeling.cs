@@ -955,6 +955,46 @@ namespace VisuMap {
             return idxList2;
         }
 
+        public List<int> MeanShiftChain(double[] vs, double varThr, int minLen, int maxLen) {
+            List<int> idxList = new List<int> { 0 };
+            int L = vs.Length;
+            int k = 0;
+            while (k < L) {
+                int k1 = 0, k2 = 0;
+                if (vs[k] > varThr) {
+                    double v = vs[k];
+                    for (k1 = k + 1; k1 < L; k1++) {
+                        if (vs[k1] > v) {
+                            v = vs[k1];
+                        } else {
+                            idxList.Add(k1 - 1);
+                            break;
+                        }
+                    }
+                    for (k2 = k1; k2 < L; k2++) {
+                        if (vs[k2] < varThr) {
+                            k = k2;
+                            break;
+                        }
+                    }
+                } else {
+                    k += 1;
+                }
+            }
+            idxList.Add(L - 1);
+            List<int> pairList = new List<int>();
+            for (k = 1; k < idxList.Count; k++) {
+                int p = idxList[k];
+                int q = idxList[k - 1];
+                int len = p - q;
+                if ((len >= minLen) && (len < maxLen)) {
+                    pairList.Add(q);
+                    pairList.Add(p);
+                }
+            }
+            return pairList;
+        }
+
         public List<double[]> FragmentFT(List<IBody> bList=null, List<int> idxList=null, INumberTable tm=null) {
             if (bList == null)
                 return new List<double[]>();

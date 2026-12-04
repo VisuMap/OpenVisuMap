@@ -177,7 +177,7 @@ def MeanShiftIndexes(vs, vThr, minLen, maxLen):
 	for k in range(1, len(idxList)):
 		p, q = idxList[k], idxList[k-1]
 		sz = p - q
-		if sz > minLen  and sz < maxLen:
+		if sz >= minLen  and sz < maxLen:
 			pairs.append(q)
 			pairs.append(p)
 	return pairs
@@ -193,11 +193,13 @@ def	MeanShiftSplit(pId):
 	info.Save(mp)
 
 	vList = cs.LocalVariance(bs, winSize=24)
-	secList = MeanShiftIndexes(vList, vThr=28, minLen=400, maxLen=1000)
+	#secList = MeanShiftIndexes(vList, vThr=28, minLen=400, maxLen=2000)
+	secList = cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=2000)
 	bv = NewBarView(bs, info)
 	bv.SetValues( vList )
 	bv.Tag = [mp]
 	gIdx = 0
+	for p in bv.ItemList: p.Group = 15
 	for i in range(0, len(secList), 2):
 		for k in range(secList[i], secList[i+1]):
 			bv.ItemList[k].Group = gIdx
@@ -458,7 +460,7 @@ def UpdateBarView():
 
 def SubChainLoop(atlasName):
 	atStore = AtlasMapStore(atlasName, False)
-	dsList = list(vv.Folder.DatasetNameList)[4:]
+	dsList = list(vv.Folder.DatasetNameList)[8:]
 	for k, dn in enumerate(dsList):
 		print(f'{dn}: {k+1}-th out of {len(dsList)}') 
 		vv.Folder.OpenDataset(dn)
@@ -469,7 +471,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('SubChainMap1')
+SubChainLoop('MeanShiftCM')
 
 RemoveAllChainCache( only_rd_chains=False )
 
