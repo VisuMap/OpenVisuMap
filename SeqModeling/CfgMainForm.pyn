@@ -105,7 +105,7 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ScMp':
-			CreateSubChainMap(pp, pList, byBend=True, tP=(2000, 0.1, 6.0), repeats=1)
+			CreateSubChainMap(pp, pList, tP=(2000, 0.1, 6.0), repeats=1)
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -460,7 +460,7 @@ def UpdateBarView():
 
 def SubChainLoop(atlasName):
 	atStore = AtlasMapStore(atlasName, False)
-	dsList = list(vv.Folder.DatasetNameList)[8:]
+	dsList = list(vv.Folder.DatasetNameList)[2:]
 	for k, dn in enumerate(dsList):
 		print(f'{dn}: {k+1}-th out of {len(dsList)}') 
 		vv.Folder.OpenDataset(dn)
@@ -471,7 +471,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MeanShiftCM')
+SubChainLoop('MeanShift-800-3000')
 
 RemoveAllChainCache( only_rd_chains=False )
 

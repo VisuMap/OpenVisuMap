@@ -13,7 +13,9 @@ def MainMapSnapshot(label):
 		case 'Seq':
 			ShowAASeq(pp)
 		case 'Info':
-			ShowInfo(pp)
+			info = ShowInfo(pp)
+			if info.Has('DsName') and info.DsName != vv.Dataset:
+				vv.Folder.OpenDataset(info.DsName)
 		case 'Smoothen':
 			cs.MovingWindowMean(pp.BodyList, 3)
 			pp.RedrawBodies()		

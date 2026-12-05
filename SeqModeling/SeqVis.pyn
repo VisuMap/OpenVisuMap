@@ -201,6 +201,7 @@ def ShowInfo(pp):
 	New.TextPanel(winTitle, info.Text).Show()
 	if info.Has('pId'):
 		vv.SelectedItems = [info.pId]
+	return info
 
 def ShowTwistMap(pId, maxWsRows=1024, winSz=800):
 	if pId == None:
@@ -1238,7 +1239,7 @@ def FlippingChains(pMap, loopSize=60, loops=5):
 
 def Merge3DList(pList):
 	chainList = [Interpolate(LoadChain(pId), 16) for pId in pList]
-	bs = MergeChains(chainList, pList)
+	bs, _ = MergeChains(chainList, pList)
 	info = MapInfo().Set('pId', ','.join(pList))
 	info.pCnt = len(pList)
 	ShowBodyList(bs, gSize=1.0, gOpacity=0.75, info=info)
@@ -1246,6 +1247,7 @@ def Merge3DList(pList):
 def MergeChains(chainList, pList, keepType=False):
 	import statistics
 	bs = New.BodyList()
+	chList = []
 	singleChain = len(chainList) == 1
 	for k, bList in enumerate(chainList):
 		bList = cs.PcaNormalizePositive(New.NumberTable(bList, 3)).ToBodyList()	
@@ -1262,8 +1264,9 @@ def MergeChains(chainList, pList, keepType=False):
 			bList = ss.SetBodyType(bList, pId=pList[k], bType=type)
 		bList[0].Type = SeqMap_HEAD
 		bList[bList.Count-1].Type = SeqMap_TAIL
+		chList.append(bList)
 		bs.AddRange(bList)
-	return bs
+	return bs, chList
 
 def Merge2DList(atlas):
 	import statistics
@@ -1493,8 +1496,24 @@ def ShowSubChains():
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
-	bs = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
-	ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
+	bs, chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
+	#ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
+	LoopAllChains(chList, 2)
+
+def LoopAllChains(chainList, repeats):
+	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
+	mp.HiddenBodySize = 0
+	mp.BodyList = chainList[0]
+	mp.CentralizeView(False)
+	mp.ZoomByFactor(0.8)
+	for n in range(repeats):
+		mp.Title = f'Loop: {n+1} of {repeats}'
+		for ch in chainList:
+			mp.BodyList = ch
+			mp.Redraw()
+			vv.Sleep(250)
+			if vv.ModifierKeys.ControlPressed:
+				return
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
@@ -1537,9 +1556,9 @@ def GetMeanShiftChains(bList):
 	cs.SmoothenSeq(bs, winSize=14)
 	cs.MeanShift(bs, 50, 0.25, 10)
 	vList = cs.LocalVariance(bs, winSize=24)
-	return cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=2000)
+	return cs.MeanShiftChain(vList, varThr=28, minLen=800, maxLen=3000)
 
-def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0), repeats=1):
+def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, chainAlg=2):
 	if map.Name != 'MainForm':
 		vv.Message('This operation is valid only for MainForm parent')
 		return
@@ -1550,11 +1569,15 @@ def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0),
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
 
-		#idxList = cs.BendChain(bList, 8, minAngle) if byBend else cs.FragmentChain(bList, ws)
-		idxList = GetMeanShiftChains(bList)
-		if idxList is None or len(idxList)==0:
-			continue
+		if chainAlg == 0:
+			idxList = cs.BendChain(bList, 8, minAngle) 
+		elif chainAlg == 1:
+			idxList = cs.FragmentChain(bList, ws)
+		else:
+			idxList = GetMeanShiftChains(bList)
 
+		if idxList.Count == 0:
+			continue
 		rowSec = cs.FragmentFT(bList, idxList, tm)
 		rowList.AddRange( rowSec )
 		nameList.extend([f'{pId}:{idxList[k]}:{idxList[k+1]}' for k in range(0, idxList.Count, 2)])
@@ -1565,7 +1588,7 @@ def CreateSubChainMap(map, pList, is3D=False, byBend=True, tP=(1000, 0.05, 6.0),
 		vv.DoEvents()
 
 	if rowList.Count == 0:
-		print('No data selected!')
+		vv.Message('No data selected!')
 		return
 	nt = New.NumberTable( rowList.ToArray() )
 	for k, rs in enumerate(nt.RowSpecList):
