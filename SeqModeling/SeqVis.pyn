@@ -1514,24 +1514,27 @@ def ShowSubChains():
 		chainDict[b.Id] = ch
 	bs, chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
 	#ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
-	LoopAllChains(chList, 2)
+	LoopAllChains(chList)
+
+def LoopAllChains(chainList):
+	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
+	mp.HiddenBodySize = 0
+	chainList = sorted( list(chainList), key=lambda ch: len(ch), reverse=True) 
+	for ch in chainList:
+		for k, b in enumerate(ch): 
+			if k != 0 and k != len(ch)-1:
+				b.Type = 1
+	mp.BodyList = chainList[0]
+	mp.CentralizeView(False)
+	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
+	vp.StepSize = 1
+	vp.ScanningPause = 250
+	vp.StartScanning()
 
 def UpdateLoopChains():
 	mp, chs = pp.Tag
 	mp.BodyList = chs[int(pp.CurrentValue)]
 	mp.Redraw()
-
-
-def LoopAllChains(chainList, repeats):
-	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
-	mp.HiddenBodySize = 0
-	mp.BodyList = chainList[0]
-	mp.CentralizeView(False)
-	mp.ZoomByFactor(0.8)
-	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
-	vp.StepSize = 1
-	vp.ScanningPause = 250
-	vp.StartScanning()
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
@@ -1569,14 +1572,14 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
 
-def GetMeanShiftChains(bList):
+def GetMeanShiftChains(bList, minLen, maxLen):
 	bs = New.BodyListClone(bList)
 	cs.SmoothenSeq(bs, winSize=14)
 	cs.MeanShift(bs, 50, 0.25, 10)
 	vList = cs.LocalVariance(bs, winSize=24)
-	return cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=600)
+	return cs.MeanShiftChain(vList, varThr=28, minLen=minLen, maxLen=maxLen)
 
-def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, chainAlg=2):
+def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift'):
 	if map.Name != 'MainForm':
 		vv.Message('This operation is valid only for MainForm parent')
 		return
@@ -1584,15 +1587,16 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, c
 	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
 	rowList, nameList, typeList = cs.FragmentFT(), [], []
 	minAngle = 85.0*math.pi/180
+	minLen, maxLen = 500, 1000
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
 
-		if chainAlg == 0:
+		if frgAlg == 'Frg':
 			idxList = cs.BendChain(bList, 8, minAngle) 
-		elif chainAlg == 1:
+		elif frgAlg == 'Bend':
 			idxList = cs.FragmentChain(bList, ws)
 		else:
-			idxList = GetMeanShiftChains(bList)
+			idxList = GetMeanShiftChains(bList, minLen, maxLen)
 
 		if idxList.Count == 0:
 			continue
@@ -1606,7 +1610,8 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, c
 		vv.DoEvents()
 
 	if rowList.Count == 0:
-		vv.Message('No data selected!')
+		print('No data selected!')
+		#vv.Message('No data selected!')
 		return
 	nt = New.NumberTable( rowList.ToArray() )
 	for k, rs in enumerate(nt.RowSpecList):
@@ -1616,6 +1621,7 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, c
 	epochs, ppl, initE = tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.4)
-	info = MapInfo({'FT':str((ws, waveCount, waveLen)), 'tP':tP, 'MapType':'SubChains', 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
+	info = MapInfo({'FT':str((ws, waveCount, waveLen)), 'tP':tP, 'MapType':'SubChains', 
+		'frgAlg':frgAlg, 'minLen':minLen, 'maxLen':maxLen, 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
 	RunMds(mds, info=info, repeats=repeats)
 	mds.Close()
