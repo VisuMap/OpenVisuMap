@@ -492,12 +492,9 @@ def LocalVarianceTrans(pId, winSize=14, intp=8, addCtrl=True):
 		mp.Title = "Moving Window Mean"
 
 		mxLen = cs.MaxChainLen(bList)
-		vs = New.ValueSelector(0, mxLen, winSize, 'UpdateLvt()')	
+		vs = NewValueSelector(0, mxLen, winSize, 'UpdateLvt()', [bList, bv, mp])	
 		vs.Title = 'Window Size'
 		vs.StepSize = 1
-		vs.Tag = [bList, bv, mp]
-		vs.Show()
-		vs.OnClose('CloseLinkedViews()')
 
 # t-SNE reduced data
 def MaxRows(ds, pList, intp):
@@ -803,6 +800,28 @@ def NewDataset(S, aaClusters, decay=1.0, augCfg='a|500|2.0|2.0', intp=8):
 
 #-----------------------------------------------------------------------------
 
+def NewValueSelector(minValue, maxValue, initValue, valueChanged, parList):
+	vp = New.ValueSelector(minValue, maxValue, initValue, valueChanged)
+	vp.Tag = parList
+	vp.OnClose('CloseLinkedViews()')
+	vp.ReadOnly = True
+	vp.Show()
+	return vp	
+
+def NewBarView(vList, info):
+	eType = type(vList[0]).__name__
+	if eType == 'IBody':
+		vList = New.ValueItemList(vList)
+	bv = New.BarView(vList)
+	bv.ReferenceType = 4
+	bv.ReferenceValue = 0
+	bv.NormalizeView()
+	bv.ColorPaletteName = 'Red Green'
+	bv.OnClose('CloseLinkedViews()')
+	info.Save(bv)
+	bv.Show()
+	return bv
+
 def NewMds(nt=None, epochs=1000, is3D=False, initExag=10.0, finalExag=1.0, ppl=0.1, staged=False, zoomFactor=10.0,
 		repeats=1, metric='EuclideanMetric', glyphSet=None, glyphSize=0.5, winWidth=1200, winHeight=1200,
 		glyphOpacity=1.0, refreshFreq=50, glyphScale=10.0):
@@ -906,15 +925,12 @@ def SmoothenComplex(pId, singleChain=False, intp=8):
 		setChainId=False, typeByChainIdx=False, unifyId=False, chainNames=chNames)
 
 	maxWS = cs.MaxChainLen(mp.BodyList)
-	vs = New.ValueSelector(0, maxWS, 14*intp//8, 'UpdateComplex(pp)')
-	vs.Tag = mp, mp1, New.BodyListClone(mp.BodyList)
+	vs = NewValueSelector(0, maxWS, 14*intp//8, 'UpdateComplex(pp)',
+		[mp, mp1, New.BodyListClone(mp.BodyList)])
 	vs.Title = 'Moving Window Size'
 	vs.StepSize = 2
-	vs.OnClose('CloseLinkedViews()')
 	vs.NumberFormat = 'f0'
-	vs.ReadOnly = True
 	vs.MaxValue = mp.BodyList.Count//2
-	vs.Show2()
 	UpdateComplex(vs)
 
 	mp.CentralizeView(False)
@@ -1500,20 +1516,22 @@ def ShowSubChains():
 	#ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
 	LoopAllChains(chList, 2)
 
+def UpdateLoopChains():
+	mp, chs = pp.Tag
+	mp.BodyList = chs[int(pp.CurrentValue)]
+	mp.Redraw()
+
+
 def LoopAllChains(chainList, repeats):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
 	mp.HiddenBodySize = 0
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
 	mp.ZoomByFactor(0.8)
-	for n in range(repeats):
-		mp.Title = f'Loop: {n+1} of {repeats}'
-		for ch in chainList:
-			mp.BodyList = ch
-			mp.Redraw()
-			vv.Sleep(250)
-			if vv.ModifierKeys.ControlPressed:
-				return
+	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
+	vp.StepSize = 1
+	vp.ScanningPause = 250
+	vp.StartScanning()
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
@@ -1556,7 +1574,7 @@ def GetMeanShiftChains(bList):
 	cs.SmoothenSeq(bs, winSize=14)
 	cs.MeanShift(bs, 50, 0.25, 10)
 	vList = cs.LocalVariance(bs, winSize=24)
-	return cs.MeanShiftChain(vList, varThr=28, minLen=800, maxLen=3000)
+	return cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=600)
 
 def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, chainAlg=2):
 	if map.Name != 'MainForm':

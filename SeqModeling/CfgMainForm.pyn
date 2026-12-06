@@ -3,6 +3,7 @@
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
+
 '''
 Purpose of this package: 
 	Facilitating exploration of 2D/3D structure of protein polypetides.
@@ -136,12 +137,10 @@ def ExploreMeanShift(pId):
 	info.stepSz = 1
 	info.numFmt = 'f0'
 	info.varName = 'winSize'
-	vp = New.ValueSelector(info.minV, info.maxV, info.Get(info.varName), 'UpdateMeanShift(pp)')
+	vp = NewValueSelector(info.minV, info.maxV, info.Get(info.varName), 
+		'UpdateMeanShift(pp)',	[bs, mp, info])
 	vp.StepSize = info.stepSz
 	vp.NumberFormat = info.numFmt
-	vp.OnClose('CloseLinkedViews()')	
-	vp.Show()
-	vp.Tag = [bs, mp, info]
 	UpdateMeanShift(vp)
 	mp.ClickMenu('SeqVis/TT')
 
@@ -407,19 +406,6 @@ def ExploreBends(pId):
 	bv.Tag = [mp]
 	bv.OnClose('CloseLinkedViews()')
 
-def NewBarView(vList, info):
-	eType = type(vList[0]).__name__
-	if eType == 'IBody':
-		vList = New.ValueItemList(vList)
-	bv = New.BarView(vList)
-	bv.ReferenceType = 4
-	bv.ReferenceValue = 0
-	bv.NormalizeView()
-	bv.ColorPaletteName = 'Red Green'
-	bv.OnClose('CloseLinkedViews()')
-	info.Save(bv)
-	bv.Show()
-	return bv
 
 def ExploreLocalVariance(pId):
 	INTP = 8
