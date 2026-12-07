@@ -808,17 +808,23 @@ def NewValueSelector(minValue, maxValue, initValue, valueChanged, parList):
 	vp.Show()
 	return vp	
 
-def NewBarView(vList, info):
+def NewBarView(vList, info=None):
 	eType = type(vList[0]).__name__
 	if eType == 'IBody':
 		vList = New.ValueItemList(vList)
+	elif eType == 'float' or eType == 'int':  # assume a list of numbers [1, 2.0,...]
+		vs = New.ValueItemList()
+		for k, v in enumerate(vList):
+			vs.Add( New.ValueItem(str(k), None, v) )
+		vList = vs
 	bv = New.BarView(vList)
 	bv.ReferenceType = 4
 	bv.ReferenceValue = 0
 	bv.NormalizeView()
 	bv.ColorPaletteName = 'Red Green'
 	bv.OnClose('CloseLinkedViews()')
-	info.Save(bv)
+	if info is not None:
+		info.Save(bv)
 	bv.Show()
 	return bv
 
@@ -1526,15 +1532,19 @@ def LoopAllChains(chainList):
 				b.Type = 1
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
-	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
+	bv = NewBarView([len(ch) for ch in chainList])
+	bv.Title = 'Chain Length'
+	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, bv])
 	vp.StepSize = 1
 	vp.ScanningPause = 250
 	vp.StartScanning()
 
 def UpdateLoopChains():
-	mp, chs = pp.Tag
-	mp.BodyList = chs[int(pp.CurrentValue)]
+	mp, chs, bv = pp.Tag
+	chIdx = int(pp.CurrentValue)
+	mp.BodyList = chs[chIdx]
 	mp.Redraw()
+	bv.SelectItems([ bv.ItemList[chIdx].Id ])
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
