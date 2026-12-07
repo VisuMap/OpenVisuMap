@@ -3,8 +3,10 @@
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
+vv.Import('MainForm.pyn')
 
 '''
+
 Purpose of this package: 
 	Facilitating exploration of 2D/3D structure of protein polypetides.
 Basic steps to use this package:
@@ -106,7 +108,7 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pp, pList, tP=(2000, 0.1, 6.0), repeats=1)
+			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(500, 500, 28))
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -119,91 +121,6 @@ def MainMain(menuKey):
 			DoSimpleMenues(menuKey, pId, pList)
 
 
-def ExploreMeanShift(pId):
-	info = MapInfo()
-	info.pId = pId
-	bs = LoadChain(pId)
-	bs = Interpolate(bs, intp=8, hidIntp=True)
-	cs.SmoothenSeq(bs, winSize=14)
-	cs.NormalizeChain(bs, -1, hidIntp=True)
-	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
-	mp.CentralizeView()
-
-	info.winSize = 50
-	info.gain = 0.25
-	info.steps = 10
-	info.minV = 0
-	info.maxV = 200
-	info.stepSz = 1
-	info.numFmt = 'f0'
-	info.varName = 'winSize'
-	vp = NewValueSelector(info.minV, info.maxV, info.Get(info.varName), 
-		'UpdateMeanShift(pp)',	[bs, mp, info])
-	vp.StepSize = info.stepSz
-	vp.NumberFormat = info.numFmt
-	UpdateMeanShift(vp)
-	mp.ClickMenu('SeqVis/TT')
-
-def UpdateMeanShift(vp):
-	bs, mp, info = vp.Tag
-	bList = New.BodyListClone(bs)	
-	curV = vp.CurrentValue
-	if vp.NumberFormat == 'f0': curV = int(curV)
-	info.Set(info.varName, curV)
-	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
-	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
-	info.Save(mp)
-
-def MeanShiftIndexes(vs, vThr, minLen, maxLen):
-	idxList, L, k = [0], vs.Length, 0
-	while k < L:
-		if vs[k] > vThr:
-			v = vs[k]
-			for k1 in range(k+1, L):
-				if vs[k1] > v:
-					v = vs[k1]
-				else:
-					idxList.append(k1-1)
-					break
-			for k2 in range(k1, L):
-				if vs[k2] < vThr:
-					k = k2
-					break
-		else:
-			k += 1
-	idxList.append(L-1)
-	pairs = []
-	for k in range(1, len(idxList)):
-		p, q = idxList[k], idxList[k-1]
-		sz = p - q
-		if sz >= minLen  and sz < maxLen:
-			pairs.append(q)
-			pairs.append(p)
-	return pairs
-
-def	MeanShiftSplit(pId):
-	info = MapInfo()
-	info.pId = pId
-	bs = LoadChain(pId)
-	bs = Interpolate(bs, intp=8, hidIntp=True)
-	cs.SmoothenSeq(bs, winSize=14)
-	cs.MeanShift(bs, 50, 0.25, 10)
-	mp = ShowBodyList(bs, normalize=True)
-	info.Save(mp)
-
-	vList = cs.LocalVariance(bs, winSize=24)
-	#secList = MeanShiftIndexes(vList, vThr=28, minLen=400, maxLen=2000)
-	secList = cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=2000)
-	bv = NewBarView(bs, info)
-	bv.SetValues( vList )
-	bv.Tag = [mp]
-	gIdx = 0
-	for p in bv.ItemList: p.Group = 15
-	for i in range(0, len(secList), 2):
-		for k in range(secList[i], secList[i+1]):
-			bv.ItemList[k].Group = gIdx
-		gIdx += 1
-	bv.Redraw()
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
@@ -252,212 +169,15 @@ def DoSimpleMenues(menuKey, pId, pList):
             #UnFoldProteinList(pList, includeHA=False, wholeComplex=False, samplingDist=0.0, iconWidth=50, tP=(2000,8,28, 0.15,4.0,1.0) )
 
 # ---------------------------------------------------------------------------------------
-def SetHiddenBodies(bList):
-	hd = None
-	for b in bList:
-		if b.Id[0] == 'i':
-			b.Id = hd.Id
-			b.Hidden = (b.Name[-1] != 'H')
-		else:
-			hd = b
-			b.Highlighted = (b.Name[-1] == 'H')
-
-def GetHelixList(vList, minV, maxV, minLen):
-	hList=[]    # helix index ranges.
-	hBegin = -1 # the begin index of the current helix.
-	for k, p in enumerate(vList):
-		if (p.Value>minV) and (p.Value<maxV):
-			if hBegin < 0:
-				hBegin = k
-		else:
-			if hBegin >= 0:
-				if k-hBegin >= minLen: 
-					hList.append((hBegin, k+1))  # (k, k+1, k+2, k+3) form a helix teterahedron, but we just added k and k+1 to the helix.
-				hBegin = -1
-	if hBegin >= 0 and (vList.Count-hBegin) >= minLen:
-		hList.append((hBegin, vList.Count+3))
-	return hList
-
-def GetHelixList2(bList):
-	hList=[]    # helix index ranges.
-	hBegin = -1 # the begin index of the current helix.
-	for k, b in enumerate(bList):
-		if b.Name[-1] == 'h':
-			if hBegin < 0: hBegin = k			
-		else:
-			if hBegin >=0: hList.append( (hBegin, k) )
-			hBegin = -1
-	return hList
-			
-
-def MarkAllHelix(pId):
-	info = MapInfo({'pId':pId})
-	bList = LoadChain(pId)
-	vList = cs.TeterahedronVolume(bList)
-	#for k in range(vList.Count): vList[k].Value = bList[k].DistanceTo(bList[k+3])
-	bv = New.BarView(vList)
-	bv.BaseLineType = 0
-	bv.ColorPaletteName = '36 Clusters'
-	bv.HighlightColor = New.Color('Fuchsia')
-	info.Save(bv)
-	bv.Tag = []
-
-	# Create mp
-	hList = GetHelixList(vList, minV=5.75, maxV=11.0, minLen=6)
-	#hList = GetHelixList2(bList)
-	for i,j in hList:
-		for k in range(i, j): 
-			bList[k].Name += 'H'
-			bList[k].Type = 4
-			if k < vList.Count:
-				vList[k].Group = 4
-	mp = ShowBodyList(Interpolate(bList, 8), hSize=4, gOpacity=0.7, gSize=1.5)
-	mp.HiddenBodyColor = New.Color('Teal')
-	SetHiddenBodies(mp.BodyList)
-	mp.Redraw()	
-	bv.Tag.append(mp)
-	info.Save(mp)
-	bv.NormalizeView().Show()
-	
-	k = 0
-	pList = []
-	for i, j in hList:
-		if i-k > 6: pList.append((k, i))
-		k = j+1
-	if bList.Count-k>6: pList.append((k, bList.Count))
-	if len(pList) > 0:
-		bList2 = []
-		for idx, (i,j) in enumerate(pList):
-			subChain = Interpolate(bList.GetRange(i, j-i))
-			hd = None
-			for b in subChain: 
-				b.Type = idx
-				if b.Id[0] == 'i':
-					b.Id = hd.Id
-				else:
-					hd = b
-			cs.NormalizeChain(subChain, -1, False)
-			bList2.extend( subChain )
-		scMap = ShowBodyList(bList2, gOpacity=1.0, gSize=1.0)
-		bv.Tag.append(scMap)
-		info.Save(scMap)
-	bv.OnClose('CloseLinkedViews()')
-
-def ShowSeqTwist(pId, maxWsRows=4096, winSz=500, xyzSet='' ):
-	if pId == None:
-		vv.Message('No protein selected!')
-		return
-	S = vv.Dataset.StringAt(pId, 2)
-	intp = 8
-	L = (len(S) - 1)*intp + 1    # the length after interpolation.
-	stepSize = 1 if L < maxWsRows else L//maxWsRows
-	wSzCnt = L if L<maxWsRows else maxWsRows
-	nt = cs.MovingWinVar(S, xyzSet, stepSize, wSzCnt, intp)
-	nt = nt.ReorderRows(list(reversed([rs.Id for rs in nt.RowSpecList])))
-	ss.CompressTable(nt)
-	hm = New.HeatMap(nt)
-	winHeight = int( winSz*nt.Rows/nt.Columns )
-	hm.ResizeClient(winSz, winHeight)
-	hm.AutoScaling = True
-	hm.SpectrumType = 4
-	hm.ColorPaletteName = 'Gray256'
-	hm.ReadOnly = True
-	hm.ScrollingPause = 20
-	hm.ScrollingSteps = 10
-	hm.AttributeMode = False	
-	info = MapInfo({'pId':pId, 'wsCnt':wSzCnt, 'stepSz':stepSize, 'Len':len(S), 'intp':intp, 'seqSet':xyzSet})
-	hm.Description = info.Str
-	hm.Show2()	
-
-def DoDatasetList(dxList, mpIdx=0, createPMap=True, createAtlas=False):
-	vv.SelectedItems.Clear()
-	with CheckTime('Total Time: {tm}\n'):
-		for dsIdx in dxList:
-			dsName = vv.OpenDatasetMap(dsIdx, mpIdx).Name
-			#RemoveAllChainCache(only_rd_chains=False)
-			with CheckTime(f'{dsIdx:2}: {dsName:<24}\t' + '{tm}'):
-				if createPMap: 
-					MainMain('P-Map')
-				if createAtlas:	
-					MainMain('P-2D')
-			if vv.GuiManager.StopFlag:
-				break
-		vv.Folder.Save()
-
-def ExploreBends(pId):
-	info = MapInfo({'pId':pId})
-	intp = 8
-	bList = Interpolate(LoadChain(pId), intp=intp, hidIntp=True)
-	for b in bList: 
-		b.Type = 3 if b.Id[0] == 'i' else 15
-	aList = cs.BendAngles(bList, intp=intp)
-	minAngle = 85.0*math.pi/180.0
-	for p in aList:
-		if (p.Value > minAngle) and (p.Id[0]!='i'):
-			p.Group = 0
-	aSet = set([p.Id for p in aList if p.Group==0])
-	bv = NewBarView(aList, info)
-	bv.ReferenceValue = minAngle
-	for b in bList:
-		if b.Id in aSet:
-			b.Type = 172
-	mp = ShowBodyList(bList)
-	info.Save(mp)
-	bv.Tag = [mp]
-	bv.OnClose('CloseLinkedViews()')
-
-
-def ExploreLocalVariance(pId):
-	INTP = 8
-	if type(pId) is str:
-		bList = LoadChain(pId)
-		bList = Interpolate(bList, intp=INTP, hidIntp=True)
-	else:
-		bList = pId
-		pId = 'xxxx'
-	info = MapInfo({'pId':pId, 'intp':INTP})
-	for b in bList: 
-		b.Type = 3 if b.Id[0] == 'i' else 15
-	cs.NormalizeChain(bList, -1, True)
-	bv = NewBarView(bList, info)
-	mp = ShowBodyList(bList)
-	bv.Tag = [mp, bList, 0]
-
-	bv.OnMouseWheel('UpdateBarView()', runOnce=True)
-	info.Save(mp)
-
-def UpdateBarView():
-	bv, INTP, arg = pp, 8, vv.EventSource.Argument
-	mp, bList, winSize = bv.Tag
-	if arg == 0:
-		winSize = 3*INTP
-		bv.ReferenceValue = 28
-	else:
-		if vv.ModifierKeys.ControlPressed:
-			bv.ReferenceValue -= 0.5 * arg
-		else:
-			winSize += arg*INTP
-			winSize = max(0,winSize)
-	bv.Tag[2] = winSize
-	bv.SetValues( cs.LocalVariance(bList, winSize) )
-	bv.Redraw()
-	vv.SelectedItems = [p.Id for p in bv.ItemList if p.Value >= bv.ReferenceValue ]
-	bv.Title = f'WinSize: {winSize}, VarThreshold: {bv.ReferenceValue:.3g}'
-
-def SubChainLoop(atlasName):
-	atStore = AtlasMapStore(atlasName, False)
-	dsList = list(vv.Folder.DatasetNameList)[2:]
-	for k, dn in enumerate(dsList):
-		print(f'{dn}: {k+1}-th out of {len(dsList)}') 
-		vv.Folder.OpenDataset(dn)
-		MainMain('ChMp')
-		atStore.AddMap('MapSnapshot', iconWidth=350).Close()
 
 MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MeanShift-500-1000')
+SubChainLoop('MeanShift-500', msP=(500, 500, 34))
+SubChainLoop('MeanShift-1000', msP=(1000, 500, 34))
+SubChainLoop('MeanShift-1500', msP=(1000, 500, 34))
+SubChainLoop('MeanShift-2000', msP=(1000, 500, 34))
 
 RemoveAllChainCache( only_rd_chains=False )
 
@@ -484,4 +204,9 @@ for dn in list(vv.Folder.DatasetNameList)[1:]:
 	mp.RefreshMap()
 
 BroadcastMapCfg()
+
+mp = New.MapSnapshot(New.BodyList()).Show()
+
+
+
 '''

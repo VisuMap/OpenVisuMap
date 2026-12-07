@@ -1572,22 +1572,19 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
 
-def GetMeanShiftChains(bList, minLen, maxLen):
+def GetMeanShiftChains(bList, msP):
 	bs = New.BodyListClone(bList)
 	cs.SmoothenSeq(bs, winSize=14)
+	minLen, rgLen, lvThr = msP
 	cs.MeanShift(bs, 50, 0.25, 10)
 	vList = cs.LocalVariance(bs, winSize=24)
-	return cs.MeanShiftChain(vList, varThr=28, minLen=minLen, maxLen=maxLen)
+	return cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
 
-def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift'):
-	if map.Name != 'MainForm':
-		vv.Message('This operation is valid only for MainForm parent')
-		return
+def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=(0,0,0)):
 	ws, waveCount, waveLen = 7, 16, 256
 	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
 	rowList, nameList, typeList = cs.FragmentFT(), [], []
 	minAngle = 85.0*math.pi/180
-	minLen, maxLen = 500, 1000
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
 
@@ -1596,7 +1593,7 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, f
 		elif frgAlg == 'Bend':
 			idxList = cs.FragmentChain(bList, ws)
 		else:
-			idxList = GetMeanShiftChains(bList, minLen, maxLen)
+			idxList = GetMeanShiftChains(bList, msP)
 
 		if idxList.Count == 0:
 			continue
@@ -1609,7 +1606,7 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, f
 			vv.Title = f'Extracted {n} chains out of {len(pList)}'
 		vv.DoEvents()
 
-	if rowList.Count == 0:
+	if rowList.Count < 5:
 		print('No data selected!')
 		#vv.Message('No data selected!')
 		return
@@ -1620,8 +1617,8 @@ def CreateSubChainMap(map, pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, f
 		rs.Type = typeList[k]
 	epochs, ppl, initE = tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,
-		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.4)
+		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.75)
 	info = MapInfo({'FT':str((ws, waveCount, waveLen)), 'tP':tP, 'MapType':'SubChains', 
-		'frgAlg':frgAlg, 'minLen':minLen, 'maxLen':maxLen, 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
+		'frgAlg':frgAlg, 'msP':msP, 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
 	RunMds(mds, info=info, repeats=repeats)
 	mds.Close()
