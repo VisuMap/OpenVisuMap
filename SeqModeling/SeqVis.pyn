@@ -1506,8 +1506,8 @@ def ShowSubChains():
 	chList = {}
 	chainDict = {}
 	for b in pp.SelectedBodies:
-		vs = b.Name.split(':')
-		id, i0, i1 = vs[0], int(vs[1]), int(vs[2])
+		fs = b.Id.split('_')
+		id, i0, i1 = fs[0]+'_'+fs[1], int(fs[2]), int(fs[3])
 		if id in chList:
 			ch = chList[id]
 		else:
@@ -1542,9 +1542,11 @@ def LoopAllChains(chainList):
 def UpdateLoopChains():
 	mp, chs, bv = pp.Tag
 	chIdx = int(pp.CurrentValue)
-	mp.BodyList = chs[chIdx]
-	mp.Redraw()
-	bv.SelectItems([ bv.ItemList[chIdx].Id ])
+	if IsCreated(mp):
+		mp.BodyList = chs[chIdx]
+		mp.Redraw()
+	if IsCreated(bv):
+		bv.SelectItems([ bv.ItemList[chIdx].Id ])
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
@@ -1622,13 +1624,15 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 		return
 	nt = New.NumberTable( rowList.ToArray() )
 	for k, rs in enumerate(nt.RowSpecList):
-		rs.Id = nameList[k].replace(':', '_')
-		rs.Name = nameList[k]
+		fs = nameList[k].split(':')
+		rs.Id = f'{fs[0]}_{fs[1]}_{fs[2]}'
+		rs.Name = str(int(fs[2]) - int(fs[1]))
 		rs.Type = typeList[k]
 	epochs, ppl, initE = tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.75)
 	info = MapInfo({'FT':str((ws, waveCount, waveLen)), 'tP':tP, 'MapType':'SubChains', 
 		'frgAlg':frgAlg, 'msP':msP, 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
+	info.pId = info.DsName
 	RunMds(mds, info=info, repeats=repeats)
 	mds.Close()
