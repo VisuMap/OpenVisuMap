@@ -1594,40 +1594,43 @@ def GetMeanShiftChains(bList, msP):
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=(0,0,0)):
 	ws, waveCount, waveLen = 7, 16, 256
-	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
-	rowList, nameList, typeList = cs.FragmentFT(), [], []
 	minAngle = 85.0*math.pi/180
+
+	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
+	rowList, rsList = cs.FragmentFT(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
-
+		idxPairs = New.IntArray()
 		if frgAlg == 'Frg':
 			idxList = cs.BendChain(bList, 8, minAngle) 
 		elif frgAlg == 'Bend':
 			idxList = cs.FragmentChain(bList, ws)
 		else:
 			idxList = GetMeanShiftChains(bList, msP)
-
 		if idxList.Count == 0:
 			continue
-		rowSec = cs.FragmentFT(bList, idxList, tm)
-		rowList.AddRange( rowSec )
-		nameList.extend([f'{pId}:{idxList[k]}:{idxList[k+1]}' for k in range(0, idxList.Count, 2)])
-		subChType = vv.Dataset.BodyForId(pId).Type
-		typeList.extend([subChType for k in range(idxList.Count//2)])
+		chType = vv.Dataset.BodyForId(pId).Type
+		for k in range(0, idxList.Count, 2):
+			p, q = idxList[k], idxList[k+1]
+			rsList.append( New.RowSpec(f'{pId}_{p}_{q}', str(q-p), chType) )
+			idxPairs.Add(p)
+			idxPairs.Add(q)
 		if n % 100 == 0:
 			vv.Title = f'Extracted {n} chains out of {len(pList)}'
-		vv.DoEvents()
-
+			vv.DoEvents()
+		if idxPairs.Count > 0:
+			rowList.AddRange( cs.FragmentFT(bList, idxPairs, tm) )	
 	if rowList.Count < 5:
 		print('No data selected!')
 		#vv.Message('No data selected!')
 		return
+	if rowList.Count != len(rsList):
+		vv.Message('Error: invalid data!')	
+		return
 	nt = New.NumberTable( rowList.ToArray() )
 	for k, rs in enumerate(nt.RowSpecList):
-		fs = nameList[k].split(':')
-		rs.Id = f'{fs[0]}_{fs[1]}_{fs[2]}'
-		rs.Name = str(int(fs[2]) - int(fs[1]))
-		rs.Type = typeList[k]
+		rs.CopyFrom(rsList[k])
+
 	epochs, ppl, initE = tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.75)
