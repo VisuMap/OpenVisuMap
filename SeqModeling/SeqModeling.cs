@@ -1155,10 +1155,10 @@ namespace VisuMap {
         static void MeanShift0(Vector3[] P, int winSize, Vector3[] M) {
             if ((P == null) || (P.Length == 0) || (winSize < 0))
                 return;
-            int L = P.Length - 1;   // number bonds in the polipetides.  
+            int L = P.Length - 1;    
             winSize = Math.Min(L, winSize);
             int WS = 2 * winSize + 1;
-            Vector3 S = WS * P[0];  // the sum of current initial moving-window [-winSize, +winSize]
+            Vector3 S = WS * P[0]; 
             float cf = (float)(1.0 / WS);
 
             Vector3 xP(int i) {
@@ -1191,6 +1191,28 @@ namespace VisuMap {
             }
             for (int k = 0; k < bs.Count; k++)
                 bs[k].SetXYZ(P[k]);
+        }
+
+        public double[] MWMean(double[] V, int winSize) {
+            int L = V.Length - 1;  
+            winSize = Math.Max(0, Math.Min(L, winSize));
+            int WS = 2 * winSize + 1;
+            double Head = 2 * V[0];
+            double Tail = 2 * V[L];
+            double cf = 1.0 / WS;
+            double[] M = new double[L - 1];
+            int L2 = 2 * L;
+
+            double S = WS * Head;
+            int i = -winSize;
+            int j = winSize;
+            for (int k = 1; k < L; k++) {  // k is the index of window center.
+                S -= ( i>=0 ) ? V[i] : ( Head - V[-i] );
+                i++; j++;
+                S += (j <= L) ? V[j] : (Tail - V[L2 - j]);                
+                M[k-1] = cf * S;
+            }
+            return M;
         }
 
 

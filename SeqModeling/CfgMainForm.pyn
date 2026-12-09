@@ -114,13 +114,33 @@ def MainMain(menuKey):
 		case 'TT':
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
-			ExploreMeanShift(pId)
+			#ExploreMeanShift(pId)
+			ExplorerMWM(pId)
 		case 'MS':
 			MeanShiftSplit(pId)
 		case _:
 			DoSimpleMenues(menuKey, pId, pList)
 
+def ExplorerMWM(pId):
+	bs = LoadChain(pId)
+	bs = Interpolate(bs, intp=8, hidIntp=True)
+	vList = cs.LocalVariance(bs, winSize=24)
+	bv = NewBarView(bs, parList=[vList, 0])
+	bv.AutoScaling = False
+	bv.LowerLimit = 0
+	bv.UpperLimit = 60
+	bv.OnMouseWheel('UpdateMWM(pp)', True)
 
+def UpdateMWM(bv):
+	vList, winSize = bv.Tag
+	winSize += vv.EventSource.Argument
+	winSize = max(0, winSize)
+	bv.Tag[1] = winSize
+	mList = cs.MWMean(vList, winSize)
+	for k, v in enumerate(mList):
+		bv.ItemList[k+1].Value = v
+	bv.Redraw()
+	bv.Title = f'WinSize: {winSize}  {bv.AutoScaling}'
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
@@ -174,7 +194,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-38', msP=(320, 4000, 38))
+SubChainLoop('MS-28', msP=(320, 4000, 28))
 
 RemoveAllChainCache( only_rd_chains=False )
 

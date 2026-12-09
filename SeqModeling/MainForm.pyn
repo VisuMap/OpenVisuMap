@@ -286,8 +286,10 @@ def SubChainLoop(atlasName, msP):
 		#MainMain('ChMp')
 		pList = [b.Id for b in vv.Dataset.BodyListEnabled()]
 		CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=msP)
-		mp = atStore.AddMap('MapSnapshot', iconWidth=350)
+		mp = atStore.AddMap('MapSnapshot', iconWidth=180)
 		if mp is not None: 
 			mp.Close()
+	atStore.atlas.ResizeClient(1600, 700)
+	atStore.atlas.ArrangeItems(False, 15, 2)
 	print(f"===================== All Done {atlasName} ========================")
 

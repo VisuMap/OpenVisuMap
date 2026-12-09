@@ -808,7 +808,7 @@ def NewValueSelector(minValue, maxValue, initValue, valueChanged, parList):
 	vp.Show()
 	return vp	
 
-def NewBarView(vList, info=None):
+def NewBarView(vList, info=None, parList=None):
 	eType = type(vList[0]).__name__
 	if eType == 'IBody':
 		vList = New.ValueItemList(vList)
@@ -823,8 +823,12 @@ def NewBarView(vList, info=None):
 	bv.NormalizeView()
 	bv.ColorPaletteName = 'Red Green'
 	bv.OnClose('CloseLinkedViews()')
+	bv.ReadOnly = True
+	bv.AutoScaling = True
 	if info is not None:
 		info.Save(bv)
+	if parList is not None:
+		bv.Tag = parList
 	bv.Show()
 	return bv
 
