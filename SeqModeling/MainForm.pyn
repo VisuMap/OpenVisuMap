@@ -22,7 +22,7 @@ def ExploreMeanShift(pId):
 	vp.StepSize = info.stepSz
 	vp.NumberFormat = info.numFmt
 	UpdateMeanShift(vp)
-	mp.ClickMenu('SeqVis/TT')
+	mp.ClickMenu('SeqVis/TT'); vp.Close()
 
 def UpdateMeanShift(vp):
 	bs, mp, info = vp.Tag
@@ -264,7 +264,7 @@ def UpdateBarView():
 	mp, bList, winSize = bv.Tag
 	if arg == 0:
 		winSize = 3*INTP
-		bv.ReferenceValue = 28
+		bv.ReferenceValue = 30
 	else:
 		if vv.ModifierKeys.ControlPressed:
 			bv.ReferenceValue -= 0.5 * arg
@@ -272,7 +272,9 @@ def UpdateBarView():
 			winSize += arg*INTP
 			winSize = max(0,winSize)
 	bv.Tag[2] = winSize
-	bv.SetValues( cs.LocalVariance(bList, winSize) )
+	vList = cs.LocalVariance(bList, winSize)
+	cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
+	bv.SetValues( vList )
 	bv.Redraw()
 	vv.SelectedItems = [p.Id for p in bv.ItemList if p.Value >= bv.ReferenceValue ]
 	bv.Title = f'WinSize: {winSize}, VarThreshold: {bv.ReferenceValue:.3g}'

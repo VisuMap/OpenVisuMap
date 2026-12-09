@@ -1594,6 +1594,7 @@ def GetMeanShiftChains(bList, msP):
 	minLen, rgLen, lvThr = msP
 	cs.MeanShift(bs, 50, 0.25, 10)
 	vList = cs.LocalVariance(bs, winSize=24)
+	cs.MWMean(vList, 36)
 	return cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=(0,0,0)):

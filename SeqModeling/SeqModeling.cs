@@ -1084,28 +1084,6 @@ namespace VisuMap {
             return New.NumberTable(vList);
         }
 
-        static Vector3[] MovingWindowMean0(Vector3[] P, int winSize) {
-            if ((P == null) || (P.Length == 0) || (winSize < 0))
-                return null;
-            int L = P.Length - 1;   // number bonds in the polipetides.  
-            winSize = Math.Min(L, winSize);
-            Vector3[] M = new Vector3[L + 1];
-            int WS = 2 * winSize + 1;
-            Vector3 S = WS * P[0];  // the sum of current initial moving-window [-winSize, +winSize]
-            float cf = (float)(1.0 / WS);
-
-            Vector3 xP(int i) {
-                return (i < 0) ? (2*P[0] - P[-i]) : 
-                       (i > L) ? (2*P[L] - P[2*L - i]) : P[i];
-            }
-            for (int k = 1; k < L; k++) {  // k is the index of window center.
-                S += xP(k + winSize) - xP(k - winSize - 1);
-                M[k] = cf*S;
-            }
-            M[0] = P[0]; // fixed.
-            M[L] = P[L]; // 
-            return M;
-        }
 
         public void MovingWindowMean(IList<IBody> bs, int winSize) {
             var P = bs.Select(b => b.ToV3()).ToArray();
@@ -1193,17 +1171,45 @@ namespace VisuMap {
                 bs[k].SetXYZ(P[k]);
         }
 
-        public double[] MWMean(double[] V, int winSize) {
+        static Vector3[] MovingWindowMean0(Vector3[] P, int winSize, Vector3[] M = null) {
+            if ((P == null) || (P.Length == 0) || (winSize < 0))
+                return null;
+            int L = P.Length - 1;
+            winSize = Math.Max(0, Math.Min(L, winSize));
+            int WS = 2 * winSize + 1;
+            Vector3 Head = 2 * P[0];
+            Vector3 Tail = 2 * P[L];
+            float cf = (float)(1.0 / WS);
+            if (M == null)
+                M = new Vector3[L + 1];
+            int L2 = 2 * L;
+
+            Vector3 S = WS * P[0];
+            int i = -winSize;
+            int j = winSize;
+            for (int k = 1; k < L; k++) {  // k is the index of window center.
+                S -= (i >= 0) ? P[i] : (Head - P[-i]);
+                i++; j++;
+                S += (j <= L) ? P[j] : (Tail - P[L2 - j]);
+                M[k] = cf * S;
+            }
+            M[0] = P[0];
+            M[L] = P[L];
+            return M;
+        }
+
+        public static double[] MWMean0(double[] V, int winSize, double[] M = null) {
             int L = V.Length - 1;  
             winSize = Math.Max(0, Math.Min(L, winSize));
             int WS = 2 * winSize + 1;
             double Head = 2 * V[0];
             double Tail = 2 * V[L];
             double cf = 1.0 / WS;
-            double[] M = new double[L - 1];
+            if ( M == null )
+                M = new double[L - 1];
             int L2 = 2 * L;
 
-            double S = WS * Head;
+            double S = WS * V[0];
             int i = -winSize;
             int j = winSize;
             for (int k = 1; k < L; k++) {  // k is the index of window center.
@@ -1213,6 +1219,12 @@ namespace VisuMap {
                 M[k-1] = cf * S;
             }
             return M;
+        }
+
+        public void MWMean(double[] V, int winSize) {
+            var M = MWMean0(V, winSize);
+            for (int k = 0; k < M.Length; k++)
+                V[k + 1] = M[k];
         }
 
 

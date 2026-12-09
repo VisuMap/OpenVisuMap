@@ -108,14 +108,14 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(320, 4000, 38))
+			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(320, 4000, 30))
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
-			#ExploreMeanShift(pId)
-			ExplorerMWM(pId)
+			ExploreMeanShift(pId)
+			#ExplorerMWM(pId)
 		case 'MS':
 			MeanShiftSplit(pId)
 		case _:
@@ -136,11 +136,11 @@ def UpdateMWM(bv):
 	winSize += vv.EventSource.Argument
 	winSize = max(0, winSize)
 	bv.Tag[1] = winSize
-	mList = cs.MWMean(vList, winSize)
+	mList = cs.MWMean0(vList, winSize)
 	for k, v in enumerate(mList):
 		bv.ItemList[k+1].Value = v
 	bv.Redraw()
-	bv.Title = f'WinSize: {winSize}  {bv.AutoScaling}'
+	bv.Title = f'WinSize: {winSize}'
 
 def DoSimpleMenues(menuKey, pId, pList):
 	global ctrPressed
@@ -194,7 +194,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-28', msP=(320, 4000, 28))
+SubChainLoop('MS-28x', msP=(320, 4000, 28))
 
 RemoveAllChainCache( only_rd_chains=False )
 
