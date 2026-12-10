@@ -74,15 +74,29 @@ def	MeanShiftSplit(pId):
 	vList = cs.LocalVariance(bs, winSize=24)
 	#secList = MeanShiftIndexes(vList, vThr=28, minLen=400, maxLen=2000)
 	secList = cs.MeanShiftChain(vList, varThr=28, minLen=400, maxLen=2000)
-	bv = NewBarView(bs, info)
+	bv = NewBarView(bs, info, parList=[mp])
 	bv.SetValues( vList )
-	bv.Tag = [mp]
+	bv.AutoScaling = False
+	bv.UpperLimit = 50
+	bv.LowerLimit = 0
 	gIdx = 0
 	for p in bv.ItemList: p.Group = 15
 	for i in range(0, len(secList), 2):
 		for k in range(secList[i], secList[i+1]):
 			bv.ItemList[k].Group = gIdx
 		gIdx += 1
+	bv.Redraw()
+
+	vp = NewValueSelector(0, 500, 0, 'UpdateWinSize(pp)', [bv, vList, mp])
+	vpWidth = int(vp.MaxValue*bv.TheForm.ClientSize.Width/vList.Length)
+	vp.ResizeClient(vpWidth, 80)
+	vp.Title = "Window Size"
+
+def UpdateWinSize(vp):
+	bv, vList, *_ = vp.Tag
+	vs = cs.MWMean0(vList, int(vp.CurrentValue))
+	for k, v in enumerate(vs):
+		bv.ItemList[k+1].Value = v
 	bv.Redraw()
 
 def SetHiddenBodies(bList):
@@ -291,7 +305,5 @@ def SubChainLoop(atlasName, msP):
 		mp = atStore.AddMap('MapSnapshot', iconWidth=180)
 		if mp is not None: 
 			mp.Close()
-	atStore.atlas.ResizeClient(1600, 700)
-	atStore.atlas.ArrangeItems(False, 15, 2)
 	print(f"===================== All Done {atlasName} ========================")
 

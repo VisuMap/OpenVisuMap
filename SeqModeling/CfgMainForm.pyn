@@ -194,7 +194,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-28x', msP=(320, 4000, 28))
+SubChainLoop('MS-38x', msP=(320, 4000, 38))
 
 RemoveAllChainCache( only_rd_chains=False )
 
