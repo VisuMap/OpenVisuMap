@@ -52,7 +52,8 @@ def MainMain(menuKey):
 				vv.Message('No protein has been selected')
 			return
 
-	if pId is not None and len(selected) == 1: AddHistory(pId)
+	if pId is not None and len(selected) == 1: 
+		vv.GroupManager.AddGroupLabels('PidHistory', [pId])
 
 	match menuKey:
 		case '<Import>':  # called when executing the <Import> label

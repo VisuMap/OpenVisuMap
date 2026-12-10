@@ -1,12 +1,4 @@
 # MainForm.pyn
-def AddHistory(pId):
-	gm, gId = vv.GroupManager, 'PidHistory'
-	hg = gm.GetGroupLabels(gId)
-	if hg is None:
-		gm.SetGroupLabels(gId, [pId])
-	elif not hg.Contains(pId):
-		hg.Add(pId)
-		gm.SetGroupLabels(gId, hg)
 
 def ExploreMeanShift(pId):
 	info = MapInfo()
