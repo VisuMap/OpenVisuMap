@@ -1401,8 +1401,6 @@ def ColorChainMap(szType=2):
 	else:
 		pp.RedrawAll()
 
-# VisChainSize(4)
-
 def AlignSeqPair(pList):
 	from Bio.Align import PairwiseAligner
 	if len(pList) < 2:
@@ -1536,21 +1534,18 @@ def LoopAllChains(chainList):
 				b.Type = 1
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
-	bv = NewBarView([len(ch) for ch in chainList])
-	bv.Title = 'Chain Length'
-	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, bv])
+	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
 	vp.StepSize = 1
 	vp.ScanningPause = 250
 	vp.StartScanning()
 
 def UpdateLoopChains():
-	mp, chs, bv = pp.Tag
+	mp, chs = pp.Tag
 	chIdx = int(pp.CurrentValue)
 	if IsCreated(mp):
 		mp.BodyList = chs[chIdx]
 		mp.Redraw()
-	if IsCreated(bv):
-		bv.SelectItems([ bv.ItemList[chIdx].Id ])
+	mp.Title = f'Chain Length: {mp.BodyList.Count}'
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	subChains = {}
@@ -1625,16 +1620,10 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 			vv.DoEvents()
 		if idxPairs.Count > 0:
 			rowList.AddRange( cs.FragmentFT(bList, idxPairs, tm) )	
-	if rowList.Count < 5:
-		print('No data selected!')
-		#vv.Message('No data selected!')
+	if (rowList.Count < 5) or (rowList.Count != len(rsList)):
+		print('Not enought data selected!')
 		return
-	if rowList.Count != len(rsList):
-		vv.Message('Error: invalid data!')	
-		return
-	nt = New.NumberTable( rowList.ToArray() )
-	for k, rs in enumerate(nt.RowSpecList):
-		rs.CopyFrom(rsList[k])
+	nt = New.NumberTable( rowList.ToArray(), rsList, None)	
 
 	epochs, ppl, initE = tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,

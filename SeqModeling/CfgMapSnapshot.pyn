@@ -1,5 +1,5 @@
 #MenuLabels ShowData Scanning Info Smoothen Seq Open Web ChmX 3D 3Dx HideIPO MarkHelix MarkBeta \
-# vsSz 'RNA/DNA' Align S2 ShSc ScMp  LnSc 
+# vsSz 'RNA/DNA' Align S2 ShCh ChMp LnCh VisSz
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 
@@ -55,13 +55,13 @@ def MainMapSnapshot(label):
 			AlignSeqPair(pp)
 		case 'S2':
 			SphereView(MapInfo(pp.Description).pId, unfolding = False)
-		case 'vsSz':
-			VisChainSize(4 if vv.ModifierKeys.ControlPressed else 2)
-		case 'ShSc':
+		case 'ShCh':
 			ShowSubChains()
-		case 'ScMp':
+		case 'ChMp':
 			SubChainMap(pp.GetSelectedBodies())
-		case 'LnSc':
+		case 'VisSz':
+			VisualizeChainSize(pp)
+		case 'LnCh':
 			vv.EventManager.OnItemsSelected('LinkSubChainMap(pp)', pp)
 
 # link a sub-chain map to the main map.
@@ -71,6 +71,15 @@ def LinkSubChainMap(mp):
 	else:  # assuming that the selection is done in the main form.
 		ss.ExpandSubChains(mp)
 		
+def VisualizeChainSize(mp):
+	bs = mp.BodyList
+	vs = [float(b.Name) for b in bs]
+	maxV = max(vs)
+	minV = min(vs)
+	sSz = (maxV - minV)/64
+	for b in bs: 
+		b.Type =  int ( (float(b.Name) - minV)/sSz )
+	mp.RedrawBodies()
 
 
 MainMapSnapshot(vv.EventSource.Item)
