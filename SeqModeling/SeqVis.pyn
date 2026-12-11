@@ -800,11 +800,13 @@ def NewDataset(S, aaClusters, decay=1.0, augCfg='a|500|2.0|2.0', intp=8):
 
 #-----------------------------------------------------------------------------
 
-def NewValueSelector(minValue, maxValue, initValue, valueChanged, parList):
+def NewValueSelector(minValue, maxValue, initValue, valueChanged, parList=None, stepSize=None, numFmt=None):
 	vp = New.ValueSelector(minValue, maxValue, initValue, valueChanged)
-	vp.Tag = parList
 	vp.OnClose('CloseLinkedViews()')
 	vp.ReadOnly = True
+	if parList!=None: vp.Tag = parList
+	if stepSize!=None: vp.StepSize = stepSize
+	if numFmt!= None: vp.NumberFormat = numFmt
 	vp.Show()
 	return vp	
 
