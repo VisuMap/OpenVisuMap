@@ -1586,30 +1586,40 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
 
-def GetMeanShiftChains(bList, msP):
+def GetMeanShiftChains(bList, ii):
 	bs = New.BodyListClone(bList)
 	cs.SmoothenSeq(bs, winSize=14)
-	minLen, rgLen, lvThr = msP
-	cs.MeanShift(bs, 50, 0.25, 10)
+	cs.MeanShift(bs, 50, 0.5, 5)
 	vList = cs.LocalVariance(bs, winSize=24)
 	cs.MWMean(vList, 36)
-	return cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
+	maxLen = ii.minLen + ii.rgLen
+	idxList = cs.MeanShiftChain(vList, varThr=ii.lvThr, minLen=ii.minLen, maxLen=maxLen)
+	return idxList
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=(0,0,0)):
-	ws, waveCount, waveLen = 7, 16, 256
-	minAngle = 85.0*math.pi/180
+	ii = MapInfo()
+	ii.ws, ii.waveCount, ii.waveLen = 7, 16, 256
+	ii.minAngle = 85.0*math.pi/180
+	ii.minLen, ii.rgLen, ii.lvThr = msP
+	ii.tP = tP
+	ii.MapType = 'SubChains'
+	ii.frgAlg = frgAlg
+	ii.DsName = vv.Dataset.Name
+	ii.pId = vv.Dataset.Name
+	ii.pListN = len(pList)
+	ii.is3D = is3D
 
-	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
+	tm = GetFourier(waveCount=ii.waveCount, waveLen=ii.waveLen)
 	rowList, rsList = cs.FragmentFT(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
 		idxPairs = New.IntArray()
 		if frgAlg == 'Frg':
-			idxList = cs.BendChain(bList, 8, minAngle) 
+			idxList = cs.BendChain(bList, 8, ii.minAngle) 
 		elif frgAlg == 'Bend':
-			idxList = cs.FragmentChain(bList, ws)
+			idxList = cs.FragmentChain(bList, ii.ws)
 		else:
-			idxList = GetMeanShiftChains(bList, msP)
+			idxList = GetMeanShiftChains(bList, ii)
 		if idxList.Count == 0:
 			continue
 		chType = vv.Dataset.BodyForId(pId).Type
@@ -1625,14 +1635,14 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 			rowList.AddRange( cs.FragmentFT(bList, idxPairs, tm) )	
 	if (rowList.Count < 5) or (rowList.Count != len(rsList)):
 		print('Not enought data selected!')
+		print(f'{rowList.Count} {len(rsList)}')
 		return
 	nt = New.NumberTable( rowList.ToArray(), rsList, None)	
 
-	epochs, ppl, initE = tP
-	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=is3D,
+	epochs, ppl, initE = ii.tP
+	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=ii.is3D,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.75)
-	info = MapInfo({'FT':str((ws, waveCount, waveLen)), 'tP':tP, 'MapType':'SubChains', 
-		'frgAlg':frgAlg, 'msP':msP, 'DsName':vv.Dataset.Name, 'minAngle':minAngle})
-	info.pId = info.DsName
-	RunMds(mds, info=info, repeats=repeats)
+
+	RunMds(mds, info=ii, repeats=repeats)
 	mds.Close()
+

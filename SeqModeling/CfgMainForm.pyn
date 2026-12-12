@@ -110,7 +110,7 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(320, 4000, 30))
+			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(320, 4000, 35))
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -119,7 +119,7 @@ def MainMain(menuKey):
 			ExploreMeanShift(pId)
 			#ExplorerMWM(pId)
 		case 'MS':
-			MeanShiftSplit0(pId)
+			MeanShiftSplit(pId)
 		case _:
 			DoSimpleMenues(menuKey, pId, pList)
 	if len(selected) == 1: vv.GroupManager.AddGroupLabels('PidHistory', [pId])
