@@ -187,11 +187,12 @@ class MapInfo():
 				fs = f.split(':', 1)
 				if len(fs) == 2:
 					dic[fs[0].strip()] = fs[1].strip()
-	def Save(self, form=None):
-		if form is None:
-			form = self._form_
-		if form is not None:
-			form.Description = self.Str
+	def Save(self, *args):
+		if len(args) == 0:
+			args = [ self._form_ ]
+		for frm in args:
+			if frm != None:
+				frm.Description = self.Str
 		return self
 
 def ShowInfo(pp):

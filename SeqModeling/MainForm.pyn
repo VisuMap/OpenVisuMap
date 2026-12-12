@@ -46,72 +46,76 @@ def	MeanShiftSplit0(pId):
 	bv.UpperLimit = 60
 	bv.LowerLimit = 0
 	bv.ResizeClient(3200, 600)
-	bv.ReferenceValue = 30.0
 	bv.ReferenceType = 4
-	vp = NewValueSelector(0, 1, 0, 'UpdateMS(pp)', [mp, New.BodyListClone(bs), bv])
+	bv.Title = 'MeanShifted'
+	ii = MapInfo()
+	ii.pId = pId
+	ii.wsMS = 50
+	ii.gain = 0.5
+	ii.steps = 5
+	ii.wsLV = 24
+	ii.wsSM = 36
+	ii.varThr = 30.0
+	vp = NewValueSelector(0, 1, 0, 'UpdateMS(pp)', [mp, New.BodyListClone(bs), bv, ii])
 	UpdateMS(vp, True)
+	ii.Save(mp, bv)
 
 def UpdateMS(vp, init=False):
-	mp, bs, bv = vp.Tag
+	mp, bs, bv, ii = vp.Tag
 	mp.BodyList = New.BodyListClone(bs)
 
 	'''
-	if init:
+		vp.StepSize = 1
+		vp.NumberFormat = 'f0'
+		vp.MaxValue = 300
+		vp.CurrentValue = 50
+		vp.Title = 'Varing parameter: WinSize-MeanShift'
+	ii.wsMS = int(vp.CurrentValue)
+
+		vp.StepSize = 0.01
+		vp.NumberFormat = 'g3'
+		vp.MaxValue = 10.0
+		vp.CurrentValue = 0.5
+		vp.Title = 'Varing parameter: gain'
+	ii.gain = vp.CurrentValue
+
 		vp.StepSize = 1
 		vp.NumberFormat = 'f0'
 		vp.MaxValue = 100
 		vp.CurrentValue = 5
 		vp.Title = 'Varing parameter: steps'
-	cs.MeanShift(mp.BodyList, 50, 0.5, int(vp.CurrentValue))
+	ii.steps = int(vp.CurrentValue)
+
+		vp.Title = "WinSize to smoothen local variances"
+		vp.StepSize = 1
+		vp.NumberFormat = 'f0'
+		vp.MaxValue = 500
+	ii.wsSM = int(vp.CurrentValue)
+	'''
 
 	if init:
 		vp.StepSize = 1
 		vp.NumberFormat = 'f0'
 		vp.MaxValue = 300
 		vp.CurrentValue = 50
-		vp.Title = 'Varing parameter: WinSize'
-	cs.MeanShift(mp.BodyList, int(vp.CurrentValue), 0.5, 5)	
+		vp.Title = 'Varing parameter: WinSize-MeanShift'
+	ii.wsMS = int(vp.CurrentValue)
 
-	if init:
-		vp.StepSize = 0.01
-		vp.NumberFormat = 'g3'
-		vp.MaxValue = 10.0
-		vp.CurrentValue = 0.5
-		vp.Title = 'Varing parameter: gain'
-	cs.MeanShift(mp.BodyList, 50, vp.CurrentValue, 5)
-
-	if init:
-		vp.Title = "WinSize to smoothen local variances"
-		vp.StepSize = 1
-		vp.NumberFormat = 'f0'
-		vp.MaxValue = 500
-	cs.MeanShift(mp.BodyList, 50, 0.5, 5)
-	'''
-
-	if init:
-		vp.Title = "WinSize to smoothen local variances"
-		vp.StepSize = 1
-		vp.NumberFormat = 'f0'
-		vp.MaxValue = 500
-	cs.MeanShift(mp.BodyList, 50, 0.5, 5)
-
+	cs.MeanShift(mp.BodyList, ii.wsMS, ii.gain, ii.steps)	
 	mp.Redraw()
 
-	vList = cs.LocalVariance(bs, winSize=24)
-	vs = cs.MWMean0(vList, int(vp.CurrentValue))
+	vList = cs.LocalVariance(mp.BodyList, ii.wsLV)
+	vs = cs.MWMean0(vList, ii.wsSM)
 	for k, v in enumerate(vs): 
 		vList[k+1] = v
 	bv.SetValues( vList )
-	secList = cs.MeanShiftChain(vList, varThr=bv.ReferenceValue, minLen=320, maxLen=4320)
-	gIdx = 0
-	for p in bv.ItemList: 
-		p.Group = 15
+	bv.ReferenceValue = ii.varThr
+	secList = cs.MeanShiftChain(vList, varThr=ii.varThr, minLen=320, maxLen=4320)
+	for p in bv.ItemList: p.Group = 15
 	for i in range(0, len(secList), 2):
 		for k in range(secList[i], secList[i+1]):
-			bv.ItemList[k].Group = gIdx
-		gIdx += 1
+			bv.ItemList[k].Group = i//2
 	bv.Redraw()
-
 
 def	MeanShiftSplit(pId):
 	info = MapInfo()
