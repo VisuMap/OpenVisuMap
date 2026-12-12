@@ -110,7 +110,10 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), msP=(320, 4000, 35))
+			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), frgAlg='MeanShift', 
+				msP=(14,  50,0.5,5,  24,36,  320,4000,35))
+				#    smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr
+
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -197,7 +200,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-38x', msP=(320, 4000, 38))
+SubChainLoop('MS-38x', msP=(320, 4000, 40))
 
 RemoveAllChainCache( only_rd_chains=False )
 

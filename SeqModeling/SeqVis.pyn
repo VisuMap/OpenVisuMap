@@ -51,9 +51,18 @@ public void ExpandSubChains(IMapSnapshot map) {
 	map.SelectedItems = map.BodyList.Where(b=>chains.Contains(b.Name.Split(':')[0])).Select(b=>b.Id).ToList();
 }
 
-public void SwapHiddenBodies(List<IBody> bsList) {
-    foreach(var b in bsList)
+public void SwapHiddenBodies(List<IBody> bList) {
+    foreach(var b in bList)
 		b.Hidden = !b.Hidden;
+}
+
+public double[][] PosMatrix(List<IBody> bList) {
+	double[][] matrix = new double[bList.Count][];
+	for(int k=0; k<bList.Count; k++) {
+		IBody b = bList[k];
+		matrix[k] = new double[]{b.X, b.Y, b.Z};
+	}
+	return matrix;
 }
 
 public List<IBody> SetBodyType(List<IBody> bList, string pId=null, int bType=1) {
@@ -1546,8 +1555,13 @@ def UpdateLoopChains():
 	mp, chs = pp.Tag
 	chIdx = int(pp.CurrentValue)
 	if IsCreated(mp):
-		mp.BodyList = chs[chIdx]
-		mp.Redraw()
+		chain = chs[chIdx]
+		if mp.BodyList.Count == chain.Count:
+			posList = ss.PosMatrix(chain)
+			mp.MoveBodiesTo(posList, 5, 20, 0, 0)
+		else:
+			mp.BodyList = chain
+			mp.Redraw()
 	mp.Title = f'Chain Length: {mp.BodyList.Count}'
 
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
@@ -1586,21 +1600,21 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
 
-def GetMeanShiftChains(bList, ii):
+def GetMeanShiftChains(bList, msP):
+	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr = msP
 	bs = New.BodyListClone(bList)
-	cs.SmoothenSeq(bs, winSize=14)
-	cs.MeanShift(bs, 50, 0.5, 5)
-	vList = cs.LocalVariance(bs, winSize=24)
-	cs.MWMean(vList, 36)
-	maxLen = ii.minLen + ii.rgLen
-	idxList = cs.MeanShiftChain(vList, varThr=ii.lvThr, minLen=ii.minLen, maxLen=maxLen)
+	cs.SmoothenSeq(bs, winSize=smWS)
+	cs.MeanShift(bs, msWS, msGain, msSteps)
+	vList = cs.LocalVariance(bs, winSize=lvWS)
+	cs.MWMean(vList, smWS2)
+	idxList = cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
 	return idxList
 
-def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=(0,0,0)):
+def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=None):
 	ii = MapInfo()
 	ii.ws, ii.waveCount, ii.waveLen = 7, 16, 256
 	ii.minAngle = 85.0*math.pi/180
-	ii.minLen, ii.rgLen, ii.lvThr = msP
+	ii.msP = msP
 	ii.tP = tP
 	ii.MapType = 'SubChains'
 	ii.frgAlg = frgAlg
@@ -1619,7 +1633,7 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 		elif frgAlg == 'Bend':
 			idxList = cs.FragmentChain(bList, ii.ws)
 		else:
-			idxList = GetMeanShiftChains(bList, ii)
+			idxList = GetMeanShiftChains(bList, ii.msP)
 		if idxList.Count == 0:
 			continue
 		chType = vv.Dataset.BodyForId(pId).Type
