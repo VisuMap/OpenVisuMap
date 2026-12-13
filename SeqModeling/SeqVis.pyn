@@ -56,15 +56,6 @@ public void SwapHiddenBodies(List<IBody> bList) {
 		b.Hidden = !b.Hidden;
 }
 
-public double[][] PosMatrix(List<IBody> bList) {
-	double[][] matrix = new double[bList.Count][];
-	for(int k=0; k<bList.Count; k++) {
-		IBody b = bList[k];
-		matrix[k] = new double[]{b.X, b.Y, b.Z};
-	}
-	return matrix;
-}
-
 public List<IBody> SetBodyType(List<IBody> bList, string pId=null, int bType=1) {
 	foreach(var b in bList){
 		if (pId == null) {
@@ -1553,12 +1544,10 @@ def LoopAllChains(chainList):
 
 def UpdateLoopChains():
 	mp, chs = pp.Tag
-	chIdx = int(pp.CurrentValue)
+	chain = chs[int(pp.CurrentValue)]
 	if IsCreated(mp):
-		chain = chs[chIdx]
 		if mp.BodyList.Count == chain.Count:
-			posList = ss.PosMatrix(chain)
-			mp.MoveBodiesTo(posList, 5, 20, 0, 0)
+			mp.MoveBodiesTo(chain, 5, 40, 0, 0)
 		else:
 			mp.BodyList = chain
 			mp.Redraw()
