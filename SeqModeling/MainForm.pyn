@@ -53,7 +53,7 @@ def	MeanShiftSplit(pId):
 	ii.wsMS = 50
 	ii.gain = 0.5
 	ii.steps = 5
-	ii.wsLV = 24
+	ii.lvWS = 24
 	ii.wsSM = 36
 	ii.varThr = 30.0
 	vp = NewValueSelector(0, 1, 0, 'UpdateMS(pp)', [mp, New.BodyListClone(bs), bv, ii])
@@ -104,7 +104,7 @@ def UpdateMS(vp, init=False):
 	cs.MeanShift(mp.BodyList, ii.wsMS, ii.gain, ii.steps)	
 	mp.Redraw()
 
-	vList = cs.LocalVariance(mp.BodyList, ii.wsLV)
+	vList = cs.LocalVariance(mp.BodyList, ii.lvWS)
 	vs = cs.MWMean0(vList, ii.wsSM)
 	for k, v in enumerate(vs): 
 		vList[k+1] = v

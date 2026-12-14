@@ -205,6 +205,30 @@ namespace VisuMap {
             return nt;
         }
 
+        // Apply PCA on a sequence of data points and flip the coordinates to keep the
+        // the coordinates of the first point ( the head ) all positive.
+        public INumberTable PcaAndFlipByHead(INumberTable nt) {
+            if ( (nt.Rows < 3) || (nt.Columns != 3) )
+                return null;
+            double[][] M = nt.Matrix as double[][];
+            MathUtil.CenteringInPlace(M);
+            double[][] E = MathUtil.DoPca(M, 3);
+            double[] H = M[0];  // The starting/head point.
+            foreach(double[] R in E) 
+                if (MathUtil.DotProduct(H, R) < 0)
+                    for (int col = 0; col < 3; col++)
+                        R[col] = -R[col];
+            MT.ForEach(M, R => {
+                double x = MathUtil.DotProduct(E[0], R);
+                double y = MathUtil.DotProduct(E[1], R);
+                double z = MathUtil.DotProduct(E[2], R);
+                R[0] = x;
+                R[1] = y;
+                R[2] = z;
+            });
+            return nt;
+        }
+
         public IMapSnapshot FitByPCA(IMapSnapshot map, double scale) {
             if (map == null)
                 return map;
@@ -1012,6 +1036,7 @@ namespace VisuMap {
                     Row[2] = b.Z;
                 }
                 PcaNormalizePositive(nt);
+                //PcaAndFlipByHead(nt);
                 rowList[k] = FourierTrans(tm, nt);
             });
             return rowList.ToList();

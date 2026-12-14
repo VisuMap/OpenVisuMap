@@ -1,4 +1,4 @@
-#MenuLabels P-Seq Info, ShSc ScMp
+#MenuLabels P-Seq Info
 vv.Import('SeqVis.pyn')
 
 def MdsMain(label):
@@ -7,11 +7,6 @@ def MdsMain(label):
 			ShowAASeq(pp)
 		case 'Info':
 			ShowInfo(pp)
-		case 'ShSc':
-			ShowSubChains()
-		case 'ScMp':
-			SubChainMap()
-
 
 MdsMain(vv.EventSource.Item)
 
