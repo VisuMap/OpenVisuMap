@@ -556,11 +556,14 @@ def CreateProteinMaps(pList, samplingDist, maxItems, atlasName, tP):
 	errCnt = 0
 	for k, pId in enumerate(pList):
 		bList = LoadChain(pId)
-		info = MapInfo({'pId':pId, 'pLen':bList.Count, 'tP':tP})
+		info = MapInfo()
+		info.pId = pId
+		info.pLen = bList.Count
+		info.tP = tP
 		bList = InterpolateChain(bList, intp)
 		ws = int( intp*math.sqrt(bList.Count)/36 )*7
 		cs.MovingWindowMean(bList, ws)
-		info.Set('winSize', ws)
+		info.winSize = ws
 
 		removedIntp = False
 		if bList.Count > maxRows:  # remove the interpolation of too-long chains.
@@ -1502,11 +1505,12 @@ def ShowSubChains():
 		chainDict[b.Id] = ch
 	bs, chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
 	#ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
-	LoopAllChains(chList)
+	LoopAllChains(chList, pp.SelectedItems)
 
-def LoopAllChains(chainList):
+def LoopAllChains(chainList, chIdList):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
 	mp.HiddenBodySize = 0
+	idOfChain = {chainList[k]:chIdList[k] for k in range(chIdList.Count)}
 	chainList = sorted( list(chainList), key=lambda ch: len(ch), reverse=True) 
 	for ch in chainList:
 		for k, b in enumerate(ch): 
@@ -1514,21 +1518,22 @@ def LoopAllChains(chainList):
 				b.Type = 1
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
-	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList])
+	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, idOfChain])
 	vp.StepSize = 1
-	vp.ScanningPause = 250
+	vp.ScanningPause = 500
 	vp.StartScanning()
 
 def UpdateLoopChains():
-	mp, chs = pp.Tag
+	mp, chs, idOfChain = pp.Tag
 	chain = chs[int(pp.CurrentValue)]
 	if IsCreated(mp):
 		if mp.BodyList.Count == chain.Count:
-			mp.MoveBodiesTo(chain, 5, 40, 0, 0)
+			mp.MoveBodiesTo(chain, 10, 40, 0, 0)
 		else:
 			mp.BodyList = chain
 			mp.Redraw()
-	mp.Title = f'Chain Length: {mp.BodyList.Count}'
+	chId = 	idOfChain[chain]
+	mp.Title = f'Chain Length: {mp.BodyList.Count}; chId: {chId}'
 
 #Works as CreateSubChainMap() but assume the parent is a MapSnapshot map with sub-chains created by CreateSubChainMap().
 def SubChainMap(pList, tP=(1000, 0.05, 8.0)):

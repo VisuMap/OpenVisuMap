@@ -118,31 +118,6 @@ namespace VisuMap {
             }
         }
 
-        // Flipping centralized matrix.
-        void FlipNormalize(double[][] M) {
-            int rows = M.Length;
-            int cols = M[0].Length;
-            double[] colSum = new double[cols];
-            for(int row=0; row<(rows/2); row++) {
-                var R = M[row];
-                for(int col=0; col<cols; col++)
-                    colSum[col] += R[col];
-            }
-            /*
-            foreach(int row in new int[] { 0, rows-1 }) {
-                var R = M[row];
-                for (int col = 0; col < cols; col++)
-                    colSum[col] += 10*R[col];
-            }
-            */
-            bool[] flipColumn = colSum.Select(c => c > 0).ToArray();
-
-            foreach (var R in M) { 
-                for (int col = 0; col < cols; col++)
-                    if ( flipColumn[col] )
-                            R[col] = -R[col];
-            }
-        }
 
         // Apply PCA on a sequence of data points and flip the coordinates to keep the
         // the coordinates of the first point ( the head ) all positive.
@@ -203,7 +178,12 @@ namespace VisuMap {
                 R[1] = y;
             });
 
-            FlipNormalize(M);
+            // Flipping columns so that the coordinates of the first row of M are positive.
+            bool[] flipColumn = new bool[] { M[0][0] < 0, M[0][1] < 0 };
+            MT.ForEach(M, R => {
+                if (flipColumn[0]) R[0] = -R[0];
+                if (flipColumn[1]) R[1] = -R[1];
+            });
 
             // Scale and shift the map
             double minX = double.MaxValue;
