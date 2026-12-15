@@ -513,8 +513,7 @@ def GetFourierTrans(pList, transMatrix, winSize=0, intp=1):
 		if winSize != 0:
 			cs.MovingWindowMean(bList, winSize)
 		nt = New.NumberTable(bList,  3)
-		cs.PcaNormalizePositive(nt)
-		#cs.PcaAndFlipByHead(nt)
+		cs.PcaAndFlipByHead(nt)
 		cs.FourierTrans(transMatrix, nt, pD.Matrix[k])
 	return pD
 
@@ -1280,7 +1279,6 @@ def MergeChains(chainList, pList, keepType=False):
 	chList = []
 	singleChain = len(chainList) == 1
 	for k, bList in enumerate(chainList):
-		#bList = cs.PcaNormalizePositive(New.NumberTable(bList, 3)).ToBodyList()
 		bList = cs.PcaAndFlipByHead(New.NumberTable(bList, 3)).ToBodyList()
 		if k == 0:
 			xc = statistics.mean([b.X for b in bList])

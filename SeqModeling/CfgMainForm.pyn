@@ -51,9 +51,6 @@ def MainMain(menuKey):
 			if not ctrPressed:
 				vv.Message('No protein has been selected')
 			return
-
-	
-
 	match menuKey:
 		case '<Import>':  # called when executing the <Import> label
 			if 'cs' not in globals(): 
@@ -202,10 +199,6 @@ MainMain(vv.EventSource.Item)
 '''
 
 SubChainLoop('MS-38x', msP=(14,  50,0.5,5,  24,36,  320,4000,35))
-
-
-
-RemoveAllChainCache( only_rd_chains=False )
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

@@ -144,67 +144,6 @@ namespace VisuMap {
             }
         }
 
-        // Unlike PcaNormalize2D() and PcaNormalize3D(), this function only allows even number of flippings
-        // So that the rotation matrix is always positive, e.g. with positive determinantes. This method
-        // is intended to normalize raw 3D information from PDB files, whereas PcaNormalize2/3D() are intended
-        // to normalize t-SNE outputs.
-        public INumberTable PcaNormalizePositive(INumberTable nt) {
-            if (nt.Rows <= 3) 
-                return nt;
-            double[][] M = nt.Matrix as double[][];
-            int rows = M.Length;
-
-            MathUtil.CenteringInPlace(M);
-
-            // Since the helix AA's position have less flactuation, we try to give them large weight
-            // in the pca-normalization steps.
-            double[] weights = nt.RowSpecList.Select(s => ((s.Name!=null) && s.Name.EndsWith("h")) ? 5.0 : 1.0).ToArray();
-            for (int row = 1; row < rows; row++)
-                weights[row] = 0.25 * weights[row] + 0.75 * weights[row - 1];
-            for (int row = 0; row < rows; row++) 
-            for (int col = 0; col < 3; col++)
-                M[row][col] *= weights[row];
-
-            double[][] E = MathUtil.DoPca(M, 3);
-            double dt = E[0][0] * E[1][1] * E[2][2] + E[1][0] * E[2][1] * E[0][2] + E[0][1] * E[1][2] * E[2][0]
-                - E[0][2] * E[1][1] * E[2][0] - E[0][1] * E[1][0] * E[2][2] - E[0][0] * E[2][1] * E[1][2];
-
-            bool flipped = (dt < 0);  // Does the PCA transformation include a flipping/mirroring?
-
-            MT.ForEach(M, R => {
-                double x = R[0] * E[0][0] + R[1] * E[0][1] + R[2] * E[0][2];
-                double y = R[0] * E[1][0] + R[1] * E[1][1] + R[2] * E[1][2];
-                double z = R[0] * E[2][0] + R[1] * E[2][1] + R[2] * E[2][2];
-                R[0] = x;
-                R[1] = y;
-                R[2] = z;
-            });
-
-            // Flipping X, Y and Z in SU(3), i.e. with a positive rotation matrix.
-            int N = Math.Min(100, rows / 2);
-            bool[] flip = new bool[3];
-            for (int col = 0; col < 3; col++) {
-                flip[col] = M.Take(N).Select(R => R[col]).Sum() > 0;
-                if (flip[col])
-                    flipped = !flipped;
-            }
-            if (flipped) flip[2] = !flip[2];
-            MT.ForEach(M, R => {
-                for(int col = 0; col < 3; col++)
-                    if (flip[col])
-                        R[col] = -R[col];
-            });
-
-            // Weighted centering
-            //MathUtil.CenteringInPlace(M);
-
-            for (int row = 0; row < rows; row++)
-            for (int col = 0; col < 3; col++)
-                M[row][col] /= weights[row];
-
-            return nt;
-        }
-
         // Apply PCA on a sequence of data points and flip the coordinates to keep the
         // the coordinates of the first point ( the head ) all positive.
         public INumberTable PcaAndFlipByHead(INumberTable nt) {
@@ -213,11 +152,25 @@ namespace VisuMap {
             double[][] M = nt.Matrix as double[][];
             MathUtil.CenteringInPlace(M);
             double[][] E = MathUtil.DoPca(M, 3);
+
             double[] H = M[0];  // The starting/head point.
-            foreach(double[] R in E) 
-                if (MathUtil.DotProduct(H, R) < 0)
+            int cnt = 0;
+            foreach (double[] R in E)
+                if (MathUtil.DotProduct(H, R) < 0) {
+                    cnt++;
                     for (int col = 0; col < 3; col++)
                         R[col] = -R[col];
+                }
+
+            // Make sure that E is positive
+            double dt = E[0][0] * E[1][1] * E[2][2] + E[1][0] * E[2][1] * E[0][2] + E[0][1] * E[1][2] * E[2][0]
+                      - E[0][2] * E[1][1] * E[2][0] - E[0][1] * E[1][0] * E[2][2] - E[0][0] * E[2][1] * E[1][2];
+            if ( dt < 0 ) {
+                for (int col = 0; col < 3; col++)
+                    E[2][col] = -E[2][col];
+            }
+            
+            // Do the matrix transformation E*M
             MT.ForEach(M, R => {
                 double x = MathUtil.DotProduct(E[0], R);
                 double y = MathUtil.DotProduct(E[1], R);
@@ -1035,8 +988,7 @@ namespace VisuMap {
                     Row[1] = b.Y;
                     Row[2] = b.Z;
                 }
-                PcaNormalizePositive(nt);
-                //PcaAndFlipByHead(nt);
+                PcaAndFlipByHead(nt);
                 rowList[k] = FourierTrans(tm, nt);
             });
             return rowList.ToList();
