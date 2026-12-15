@@ -198,7 +198,8 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-38x', msP=(14,  50,0.5,5,  24,36,  320,4000,35))
+SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  320,4000,28))
+SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  320,4000,38))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

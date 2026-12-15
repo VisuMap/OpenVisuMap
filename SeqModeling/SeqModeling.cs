@@ -55,17 +55,9 @@ namespace VisuMap {
             double ym = bodyList.Select(b => b.Y).Average();
             double zm = bodyList.Select(b => b.Z).Average();
 
-            double x = 0;
-            double y = 0;
-            double z = 0;
-            foreach (var b in bodyList.Take(N / 2)) {
-                x += b.X - xm;
-                y += b.Y - ym;
-                z += b.Z - zm;
-            }
-            bool flipX = (x > 0);
-            bool flipY = (y > 0);
-            bool flipZ = (z > 0);
+            bool flipX = (bodyList[0].X < xm);
+            bool flipY = (bodyList[0].Y < ym);
+            bool flipZ = (bodyList[0].Z < zm);
 
             foreach (var b in bodyList) {
                 if (flipX)
