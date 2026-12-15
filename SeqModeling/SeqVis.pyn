@@ -1271,14 +1271,16 @@ def FlippingChains(pMap, loopSize=60, loops=5):
 
 def Merge3DList(pList):
 	chainList = [Interpolate(LoadChain(pId), 16) for pId in pList]
-	bs, _ = MergeChains(chainList, pList)
+	chList = MergeChains(chainList, pList)
+	bs = New.BodyList()
+	for ch in chList: 
+		bs.AddRange(ch)
 	info = MapInfo().Set('pId', ','.join(pList))
 	info.pCnt = len(pList)
 	ShowBodyList(bs, gSize=1.0, gOpacity=0.75, info=info)
 
 def MergeChains(chainList, pList, keepType=False):
 	import statistics
-	bs = New.BodyList()
 	chList = []
 	singleChain = len(chainList) == 1
 	for k, bList in enumerate(chainList):
@@ -1297,8 +1299,7 @@ def MergeChains(chainList, pList, keepType=False):
 		bList[0].Type = SeqMap_HEAD
 		bList[bList.Count-1].Type = SeqMap_TAIL
 		chList.append(bList)
-		bs.AddRange(bList)
-	return bs, chList
+	return chList
 
 def Merge2DList(atlas):
 	import statistics
@@ -1497,19 +1498,17 @@ def ShowSubChains():
 			ch = chList[id]
 		else:
 			ch = LoadChain(id)
-			ch = Interpolate(ch, 8)
+			ch = Interpolate(ch, 8, hidIntp=False)
 			chList[id] = ch
 		ch = ch.GetRange(i0, i1-i0)
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
-	bs, chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
-	#ShowBodyList(bs, gSize=2.0, gOpacity=0.75)
+	chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
 	LoopAllChains(chList, pp.SelectedItems)
 
 def LoopAllChains(chainList, chIdList):
-	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75)
-	mp.HiddenBodySize = 0
+	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75, hSize=3)
 	idOfChain = {chainList[k]:chIdList[k] for k in range(chIdList.Count)}
 	chainList = sorted( list(chainList), key=lambda ch: len(ch), reverse=True) 
 	for ch in chainList:
