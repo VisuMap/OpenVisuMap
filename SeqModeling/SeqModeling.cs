@@ -1079,6 +1079,7 @@ namespace VisuMap {
             return varList;
         }
 
+        #region MeanShift()
         static void MeanShift0(Vector3[] P, int winSize, Vector3[] M) {
             if ((P == null) || (P.Length == 0) || (winSize < 0))
                 return;
@@ -1119,6 +1120,48 @@ namespace VisuMap {
             for (int k = 0; k < bs.Count; k++)
                 bs[k].SetXYZ(P[k]);
         }
+        #endregion
+
+        #region BendShift()
+        static void BendShift0(Vector3[] P, int winSize, Vector3[] M) {
+            if ((P == null) || (P.Length == 0) || (winSize < 0))
+                return;
+            int L = P.Length - 1;
+            int L2 = 2 * L;
+            winSize = Math.Min(L, winSize);
+            Vector3 Head = 2 * P[0];
+            Vector3 Tail = 2 * P[L];
+            MT.Loop(1, L, k => {
+                int i = k - winSize;
+                int j = k + winSize;
+                M[k] = ((i >= 0) ? P[i] : (Head - P[-i]))
+                       + ((j <= L) ? P[j] : (Tail - P[L2 - j]));
+                M[k] *= 0.5f;
+            });
+        }
+
+
+        public void BendShift(List<IBody> bs, int winSize, float gain, int steps) {
+            int N = bs.Count;
+            Vector3[] P = bs.Select(b => b.ToV3()).ToArray();
+            Vector3[] M = new Vector3[N];
+            Vector3[] R = new Vector3[N];
+            M[0] = P[0];
+            M[N - 1] = P[N - 1];
+            float mom = 1 - gain;
+            while (steps-- > 0) {
+                BendShift0(P, winSize, M);
+                MT.Loop(0, N, k => {
+                    R[k] = mom * P[k] + gain * M[k];
+                });
+                var h = P;
+                P = R;
+                R = h;
+            }
+            for (int k = 0; k < bs.Count; k++)
+                bs[k].SetXYZ(P[k]);
+        }
+        #endregion
 
         static Vector3[] MovingWindowMean0(Vector3[] P, int winSize, Vector3[] M = null) {
             if ((P == null) || (P.Length == 0) || (winSize < 0))

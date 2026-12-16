@@ -108,16 +108,17 @@ def MainMain(menuKey):
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
 			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), frgAlg='MeanShift', 
-				msP=(14,  50,0.5,5,  24,36,  320,4000,65))
-				#msP=(14,  50,0.5,5,  24,36,  320,4000,35))
-				#    smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr
+				#msP=(14,  50,0.5,5,  24,36,  320,4000,35,'ms'))
+				msP=(14,  14,0.5,5,  24,36,  320,4000,35,'bs'))
+				#    smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
 
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
-			ExploreMeanShift(pId)
+			#ExploreMeanShift(pId)
+			ExploreBendShift(pId)
 			#ExplorerMWM(pId)
 		case 'MS':
 			MeanShiftSplit(pId)
@@ -198,8 +199,17 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  320,4000,28))
-SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  320,4000,38))
+from sklearn.datasets import make_swiss_roll
+def _manifold(maker, n=20000):
+    X, t = maker(n, noise=0.05, random_state=0)
+    return X.astype(np.float32), np.minimum((np.argsort(np.argsort(t)) * 8) // n, 7).astype(np.int64)
+dt = _manifold(make_swiss_roll)
+nt = mm.ToTable(np.ascontiguousarray(dt[0]))
+New.Map3DView( New.BodyList(nt) ).Show()
+
+SubChainLoop('MS-B', msP=(14,  14,0.5,5,  24,36,  320,4000,45, 'bs'))
+
+SubChainLoop('MS-B', msP=(14,  50,0.5,5,  24,36,  320,4000,38, 'ms'))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

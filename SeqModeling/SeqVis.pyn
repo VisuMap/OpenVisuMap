@@ -1572,10 +1572,13 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	RunMds(mds, repeats=0)
 
 def GetMeanShiftChains(bList, msP):
-	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr = msP
+	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr, shf = msP
 	bs = New.BodyListClone(bList)
 	cs.SmoothenSeq(bs, winSize=smWS)
-	cs.MeanShift(bs, msWS, msGain, msSteps)
+	if shf == 'ms':
+		cs.MeanShift(bs, msWS, msGain, msSteps)
+	else:
+		cs.BendShift(bs, msWS, msGain, msSteps)
 	vList = cs.LocalVariance(bs, winSize=lvWS)
 	cs.MWMean(vList, smWS2)
 	idxList = cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)

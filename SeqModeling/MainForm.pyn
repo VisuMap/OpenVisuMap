@@ -23,7 +23,7 @@ def ExploreMeanShift(pId):
 	vp.StepSize = info.stepSz
 	vp.NumberFormat = info.numFmt
 	UpdateMeanShift(vp)
-	mp.ClickMenu('SeqVis/TT'); vp.Close()
+	mp.ClickMenu('SeqVis/LV'); vp.Close()
 
 def UpdateMeanShift(vp):
 	bs, mp, info = vp.Tag
@@ -34,6 +34,42 @@ def UpdateMeanShift(vp):
 	cs.MeanShift(bList, info.winSize, info.gain, info.steps)
 	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
 	info.Save(mp)
+
+
+def ExploreBendShift(pId):
+	bs = LoadChain(pId)
+	bs = Interpolate(bs, intp=8, hidIntp=True)
+	cs.SmoothenSeq(bs, winSize=14)
+	cs.NormalizeChain(bs, -1, hidIntp=True)
+	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
+	mp.CentralizeView()
+
+	ii = MapInfo()
+	ii.pId = pId
+	ii.winSize = 14
+	ii.gain = 0.5
+	ii.steps = 5
+	ii.minV = 0
+	ii.maxV = 200
+	ii.stepSz = 1
+	ii.numFmt = 'f0'
+	ii.varName = 'steps'
+	vp = NewValueSelector(ii.minV, ii.maxV, ii.Get(ii.varName), 
+		'UpdateBendShift(pp)',	[bs, mp, ii])
+	vp.StepSize = ii.stepSz
+	vp.NumberFormat = ii.numFmt
+	UpdateBendShift(vp)
+	mp.ClickMenu('SeqVis/LV'); vp.Close()
+
+def UpdateBendShift(vp):
+	bs, mp, ii = vp.Tag
+	bList = New.BodyListClone(bs)	
+	curV = vp.CurrentValue
+	if vp.NumberFormat == 'f0': curV = int(curV)
+	ii.Set(ii.varName, curV)
+	cs.BendShift(bList, ii.winSize, ii.gain, ii.steps)
+	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
+	ii.Save(mp)
 
 def	MeanShiftSplit(pId):
 	bs = Interpolate(LoadChain(pId), intp=8, hidIntp=True)

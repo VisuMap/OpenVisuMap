@@ -1,4 +1,4 @@
-#MenuLabels <Init> Scanning SM Info 2D Seq HideIPO Helix Beta RnaChain Flipping Looping Tr S2 a b c TT
+#MenuLabels <Init> Scanning SM Info 2D Seq HideIPO Helix Beta RnaChain Flipping Looping Tr S2 a b c LV TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 
@@ -47,9 +47,10 @@ def Map3DMain(menuKey):
 			pp.Redraw()
 		case '<Init>':
 			SetupABC(pp)
-		case 'TT':
-			#ShowSelectedSeq()
+		case 'LV':
 			ExploreLocalVariance(pp.BodyList)
+		case 'TT':
+			ShowSelectedSeq()
 
 def Smoothen3DMap():
 	mp = pp
