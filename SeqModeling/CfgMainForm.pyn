@@ -1,5 +1,5 @@
 #MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
-# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS TT
+# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS BdSh TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
@@ -119,10 +119,11 @@ def MainMain(menuKey):
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
 			ExploreMeanShift(pId)
-			#ExploreBendShift(pId)
 			#ExplorerMWM(pId)
 		case 'MS':
 			MeanShiftSplit(pId)
+		case 'BdSh':
+			ExploreBendShift(pId)
 		case _:
 			DoSimpleMenues(menuKey, pId, pList)
 	if len(selected) == 1: vv.GroupManager.AddGroupLabels('PidHistory', [pId])

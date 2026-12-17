@@ -45,18 +45,14 @@ def ExploreBendShift(pId):
 
 	ii = MapInfo()
 	ii.pId = pId
-	ii.winSize = 7
-	ii.gain = 0.5
-	ii.steps = 5
-	ii.minV = 0
-	ii.maxV = 200
+	ii.winSize, ii.gain, ii.steps = 7, 0.5, 0
+	ii.minV, ii.maxV = 0, 2000
 	ii.stepSz = 1
 	ii.numFmt = 'f0'
 	ii.varName = 'steps'
 	vp = NewValueSelector(ii.minV, ii.maxV, ii.Get(ii.varName), 
-		'UpdateBendShift(pp)',	[bs, mp, ii])
-	vp.StepSize = ii.stepSz
-	vp.NumberFormat = ii.numFmt
+		'UpdateBendShift(pp)',	[bs, mp, ii], stepSize=ii.stepSz, numFmt=ii.numFmt)
+	vp.Title = f'Bend-shift transform: {ii.varName}'
 	UpdateBendShift(vp)
 	#mp.ClickMenu('SeqVis/LV'); vp.Close()
 
