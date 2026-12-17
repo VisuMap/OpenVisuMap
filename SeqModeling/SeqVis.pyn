@@ -921,6 +921,7 @@ def UpdateComplex(vs):
 	vs.CurrentValue = ws
 	ss.CopyToXYZ(bList, mp1.BodyList)
 	cs.SmoothenSeq(mp1.BodyList, ws)
+	#cs.BendShift(mp1.BodyList, ws, 0.5, 2)
 	ss.DiffBodyList(bList, mp1.BodyList, mp.BodyList, 1.0)
 	if IsCreated(mp1):
 		mp1.Redraw()
@@ -940,13 +941,10 @@ def SmoothenComplex(pId, singleChain=False, intp=8):
 	mp1 = ShowPDB(pId, intp=intp, hidIntp=True, glyphSize=1.5, includeHA=False, matchPid=False,
 		setChainId=False, typeByChainIdx=False, unifyId=False, chainNames=chNames)
 
-	maxWS = cs.MaxChainLen(mp.BodyList)
-	vs = NewValueSelector(0, maxWS, 14*intp//8, 'UpdateComplex(pp)',
-		[mp, mp1, New.BodyListClone(mp.BodyList)])
+	bList = mp.BodyList
+	vs = NewValueSelector(0, cs.MaxChainLen(bList), 14*intp//8, 'UpdateComplex(pp)',
+		[mp, mp1, New.BodyListClone(bList)], stepSize=1, numFmt='f0')
 	vs.Title = 'Moving Window Size'
-	vs.StepSize = 2
-	vs.NumberFormat = 'f0'
-	vs.MaxValue = mp.BodyList.Count//2
 	UpdateComplex(vs)
 
 	mp.CentralizeView(False)
@@ -958,7 +956,6 @@ def SmoothenComplex(pId, singleChain=False, intp=8):
 	mp.Resize(margin, margin, w, h)
 	mp1.Resize(mp.Left + w-14, margin, w, h)
 	vs.Resize(500, mp.Top+mp.Height-6, 1500, 100)
-
 
 #-------------------------------------------------------------------
 
