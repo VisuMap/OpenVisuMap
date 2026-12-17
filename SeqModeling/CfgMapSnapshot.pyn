@@ -79,6 +79,7 @@ def VisualizeChainSize(mp):
 	sSz = (maxV - minV)/64
 	for b in bs: 
 		b.Type =  int ( (float(b.Name) - minV)/sSz )
+	mp.GlyphSize = 0.25
 	mp.RedrawBodies()
 
 

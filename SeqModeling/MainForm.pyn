@@ -5,7 +5,7 @@ def ExploreMeanShift(pId):
 	info.pId = pId
 	bs = LoadChain(pId)
 	bs = Interpolate(bs, intp=8, hidIntp=True)
-	cs.SmoothenSeq(bs, winSize=14)
+	#cs.SmoothenSeq(bs, winSize=14)
 	cs.NormalizeChain(bs, -1, hidIntp=True)
 	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
 	mp.CentralizeView()
@@ -23,7 +23,7 @@ def ExploreMeanShift(pId):
 	vp.StepSize = info.stepSz
 	vp.NumberFormat = info.numFmt
 	UpdateMeanShift(vp)
-	mp.ClickMenu('SeqVis/LV'); vp.Close()
+	#mp.ClickMenu('SeqVis/LV'); vp.Close()
 
 def UpdateMeanShift(vp):
 	bs, mp, info = vp.Tag
@@ -39,14 +39,13 @@ def UpdateMeanShift(vp):
 def ExploreBendShift(pId):
 	bs = LoadChain(pId)
 	bs = Interpolate(bs, intp=8, hidIntp=True)
-	cs.SmoothenSeq(bs, winSize=14)
 	cs.NormalizeChain(bs, -1, hidIntp=True)
 	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
 	mp.CentralizeView()
 
 	ii = MapInfo()
 	ii.pId = pId
-	ii.winSize = 14
+	ii.winSize = 7
 	ii.gain = 0.5
 	ii.steps = 5
 	ii.minV = 0
@@ -59,7 +58,7 @@ def ExploreBendShift(pId):
 	vp.StepSize = ii.stepSz
 	vp.NumberFormat = ii.numFmt
 	UpdateBendShift(vp)
-	mp.ClickMenu('SeqVis/LV'); vp.Close()
+	#mp.ClickMenu('SeqVis/LV'); vp.Close()
 
 def UpdateBendShift(vp):
 	bs, mp, ii = vp.Tag

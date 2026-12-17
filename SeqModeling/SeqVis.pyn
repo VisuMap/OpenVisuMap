@@ -1631,6 +1631,7 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=ii.is3D,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25, glyphSize=0.75)
 
-	RunMds(mds, info=ii, repeats=repeats)
+	mp = RunMds(mds, info=ii, repeats=repeats)
 	mds.Close()
+	return mp
 
