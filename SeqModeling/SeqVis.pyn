@@ -639,9 +639,13 @@ def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winS
 	# vectorizing the sequence to a table.
 	PreloadChainList(pList)
 	tm = GetFourier(waveLen, waveCount)	
+	'''
 	#Scaling base vectors to reduce dominance of the first base that reflect the seq-length.
-	for R in tm.Matrix:	
-		for k, f in enumerate([0.25, 0.5, 0.5]): R[k] *= f		
+	for row, f in enumerate([0.25, 0.5, 0.5]): 
+		R = tm.Matrix[row]
+		for col in range(tm.Columns):
+			R[col] *= f
+	'''
 
 	match vType:
 		case 'mwV':
@@ -1596,6 +1600,14 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 	ii.is3D = is3D
 
 	tm = GetFourier(waveCount=ii.waveCount, waveLen=ii.waveLen)
+	'''
+	#Scaling base vectors to reduce dominance of the first base that reflect the seq-length.
+	for row, f in enumerate([0.75, 0.5]): 
+		R = tm.Matrix[row]
+		for col in range(tm.Columns): 
+			R[col] *= f
+	'''
+
 	rowList, rsList = cs.FragmentFT(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)

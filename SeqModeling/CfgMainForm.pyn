@@ -200,11 +200,6 @@ def DoSimpleMenues(menuKey, pId, pList):
 MainMain(vv.EventSource.Item)
 
 '''
-tm = GetFourier(256, 64)
-New.BarBand(tm).Show()
-
-
-
 
 SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  300,500, 35, 'ms'))
 

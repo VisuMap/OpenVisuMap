@@ -982,10 +982,10 @@ namespace VisuMap {
         }
 
         double[] FourierTransVector(INumberTable tm, double[] dt) {
-            double[] R = new double[tm.Columns];
+            double[] R = new double[tm.Rows];
             int L = dt.Length;
             double[][] tmM = tm.Matrix as double[][];
-            for (int c = 0; c < tm.Columns; c++) {
+            for (int c = 0; c < tm.Rows; c++) {
                 double v = 0.0;
                 for (int k = 0; k < L; k++) {
                     int k1 = (k < L) ? k : (2 * L - 1 - k);
