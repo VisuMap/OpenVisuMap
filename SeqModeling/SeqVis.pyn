@@ -425,13 +425,14 @@ def GetFourier(waveLen, waveCount):
 	#ft = ft.NewWalsh(waveLen)
 	ft = ft.NewFourier(waveLen)
 	tm = ft.BaseMatrix
-	# The columns of tm are the based vectors. The first half are real; the second half are imaginary.
+	# The columns of tm are the base vectors. The first half are real; the second half are imaginary.
 	# The column type are the frequency of the base vectors. Sorting columns-by-type will move all
 	# low frequency columns to the beginning of the table; so that the next stmt will select
 	# the low frequency (real and imaginary) bases.
 	tm = tm.SortColumnsOnType(True)
 	coList = list(range(tm.Columns))[0:waveCount]
-	return tm.SelectColumns(coList)
+	# transpose the matrix so that base vectors are the rows, to simplify handling afterwords.
+	return tm.SelectColumns(coList).Transpose2()	
 
 def ReportLoop(k, pId, pList):
 	if (k>0) and (k%500 == 0):
@@ -502,8 +503,8 @@ def MaxRows(ds, pList, intp):
 	maxV = max([ds.IntAt(p, 3) for p in pList])
 	return min(vv.GpuCacheLimit, intp*maxV)
 
-def GetFourierTrans(pList, transMatrix, winSize=0, intp=1):
-	L = 3*transMatrix.Columns
+def GetFourierTrans(pList, tm, winSize=0, intp=1):
+	L = 3*tm.Rows
 	pD = New.NumberTable(vv.Dataset.BodyListForId(pList), L)
 	for k, pId in enumerate(pList):
 		ReportLoop(k, pId, pList)
@@ -514,7 +515,7 @@ def GetFourierTrans(pList, transMatrix, winSize=0, intp=1):
 			cs.MovingWindowMean(bList, winSize)
 		nt = New.NumberTable(bList,  3)
 		cs.PcaAndFlipByHead(nt)
-		cs.FourierTrans(transMatrix, nt, pD.Matrix[k])
+		cs.FourierTrans(tm, nt, pD.Matrix[k])
 	return pD
 
 def GetFourierTransSeq(pList, tm, aaGroups, winSize, intp=4):
@@ -1216,7 +1217,7 @@ def AtlasTileAll(atlas, aaGroups, using3DInfo=False, waveLen=128, waveCount=16):
 	pList = [item.Name for item in atlas.Items]
 	if using3DInfo:
 		tm = GetFourier(waveLen, waveCount+1)
-		tm = tm.RemoveColumns([0])
+		tm = tm.RemoveRows([0])
 		dt = GetFourierTrans(pList, tm)
 	else:
 		tm = GetFourier(waveLen, waveCount)

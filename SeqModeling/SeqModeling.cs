@@ -221,7 +221,7 @@ namespace VisuMap {
         public INumberTable MovingWindowFT(IList<string> pList, IList<double> wsList, 
                 INumberTable tm, int intRp = 0, string cacheDir=null) {
             List<IBody> bList = vv.Dataset.BodyListForId(pList) as List<IBody>;
-            INumberTable D = New.NumberTable(bList, tm.Columns * wsList.Count);
+            INumberTable D = New.NumberTable(bList, tm.Rows * wsList.Count);
             System.IO.Directory.SetCurrentDirectory(cacheDir);
             MT.LoopNoblocking(0, pList.Count, k => {
                 string pId = pList[k];
@@ -238,7 +238,7 @@ namespace VisuMap {
                         MovingWindowVariance(bs, ws, bDist);
                         VectorizeChainFT(bDist, tm, Rk, idx0);
                     }
-                    idx0 += tm.Columns;
+                    idx0 += tm.Rows;
                 }
                 if ((k > 0) && (k % 500 == 0)) {
                     vv.Title = $"Reading chains: {k} of {pList.Count}";
@@ -249,14 +249,14 @@ namespace VisuMap {
             double[] sum = new double[wsList.Count];
             double[][] M = (double[][]) D.Matrix;
             for(int row=0; row<D.Rows; row++)
-                for (int col = 0, c = 0; col < D.Columns; col += tm.Columns, c += 1)
+                for (int col = 0, c = 0; col < D.Columns; col += tm.Rows, c += 1)
                     sum[c] += M[row][col];
             for (int c = 0; c < sum.Length; c++) 
                 sum[c] /= D.Rows;
             MT.ForEach(M, R=> {
                 for (int c = 0; c < sum.Length; c++) {
-                    int idx0 = c * tm.Columns;
-                    for (int col = 0; col < tm.Columns; col += 1)
+                    int idx0 = c * tm.Rows;
+                    for (int col = 0; col < tm.Rows; col += 1)
                         R[idx0 + col] /= sum[c];
                 }
             });
@@ -280,7 +280,7 @@ namespace VisuMap {
 
         public INumberTable BondTorsionFT(IList<string> pList, INumberTable tm, string cacheDir = null) {
             List<IBody> bList = vv.Dataset.BodyListForId(pList) as List<IBody>;
-            INumberTable nt = New.NumberTable(pList.Count, 2 * tm.Columns);
+            INumberTable nt = New.NumberTable(pList.Count, 2 * tm.Rows);
             double[][] M = (double[][])nt.Matrix;
             for (int row = 0; row < nt.Rows; row++)
                 nt.RowSpecList[row].CopyFromBody(bList[row]);
@@ -291,7 +291,7 @@ namespace VisuMap {
                 double[] tB = new double[P.Length - 3];
                 CalculateTorsions(P, tA, tB);
                 VectorizeChainFT(tA, tm, M[row], 0);
-                VectorizeChainFT(tB, tm, M[row], tm.Columns);
+                VectorizeChainFT(tB, tm, M[row], tm.Rows);
             });
             return nt;
         }
@@ -363,7 +363,7 @@ namespace VisuMap {
                 }
                 return D;
             } else {
-                INumberTable D = New.NumberTable(bList, tm.Columns);
+                INumberTable D = New.NumberTable(bList, tm.Rows);
                 MT.LoopNoblocking(0, pList.Count, k => {
                     double[] R = M[k];
                     for (int i = 0; i < R.Length; i++) {
@@ -382,11 +382,11 @@ namespace VisuMap {
         public void VectorizeChainFT(double[] bDist, INumberTable tm,  double[] R, int index0 = 0) {
             double[][] M = tm.Matrix as double[][];
             int L = bDist.Length;
-            MT.Loop(0, M[0].Length, col=>{
+            MT.Loop(0, tm.Rows, col=>{
                 double v = 0.0;
                 for (int k = 0; k < L; k++) {
                     int k1 = (k < L) ? k : (2 * L - 1 - k);
-                    v += bDist[k1] * M[k % M.Length][col];
+                    v += bDist[k1] * M[col][k % M.Length];
                 }
                 R[index0+col] = v;
             });
@@ -395,11 +395,11 @@ namespace VisuMap {
         public void VectorizeChainFT32(float[] bDist, INumberTable tm, double[] R, int index0 = 0) {
             double[][] M = tm.Matrix as double[][];
             int L = bDist.Length;
-            MT.Loop(0, M[0].Length, col => {
+            MT.Loop(0, tm.Rows, col => {
                 double v = 0.0;
                 for (int k = 0; k < L; k++) {
                     int k1 = (k < L) ? k : (2 * L - 1 - k);
-                    v += bDist[k1] * M[k % M.Length][col];
+                    v += bDist[k1] * M[col][k % M.Length];
                 }
                 R[index0 + col] = v;
             });
@@ -759,10 +759,10 @@ namespace VisuMap {
             return nt;
         }
 
-        public INumberTable VectorizeProtein1(IList<string> seqList, string aaGroups, INumberTable trMatrix = null, int winSize = 7, int intp = 8) {
+        public INumberTable VectorizeProtein1(IList<string> seqList, string aaGroups, INumberTable tm = null, int winSize = 7, int intp = 8) {
             var aa2cIdxes = Cluster2IdxList(aaGroups);
             int groups = aa2cIdxes.Values.Max(v => v.Max()) + 1;  // number of aa-groups in aaGroups
-            INumberTable nt = New.NumberTable(seqList.Count, groups * trMatrix.Columns);
+            INumberTable nt = New.NumberTable(seqList.Count, groups * tm.Rows);
             MT.Loop(0, seqList.Count, pIdx => {
                 string s = seqList[pIdx];
                 float[][] P = SeqToOneHot(s, aa2cIdxes);
@@ -771,18 +771,18 @@ namespace VisuMap {
                 float[][] P1 = MathUtil.NewMatrix<float>(P.Length, P[0].Length);
                 MovingWindowMean(P, P1, winSize);
                 for (int row = 0; row < P1.Length; row++)
-                    VectorizeChainFT32(P1[row], trMatrix, (double[])nt.Matrix[pIdx], row * trMatrix.Columns);
+                    VectorizeChainFT32(P1[row], tm, (double[])nt.Matrix[pIdx], row * tm.Rows);
             });
             return nt;
         }
 
-        public INumberTable VectorizeProtein(IList<string> seqList, string aaGroups, INumberTable trMatrix=null, int winSize=7, int intp=8) {
+        public INumberTable VectorizeProtein(IList<string> seqList, string aaGroups, INumberTable tm=null, int winSize=7, int intp=8) {
             var aa2cIdxes = Cluster2IdxList(aaGroups);
             int maxL = seqList.Select(s => s.Length).Max();
             int groups = aa2cIdxes.Values.Max(v => v.Max()) + 1;  // number of aa-groups in aaGroups
             int columns = maxL;
-            if (trMatrix != null) 
-                columns = (winSize != 0) ? trMatrix.Columns : groups * trMatrix.Columns;           
+            if (tm != null) 
+                columns = (winSize != 0) ? tm.Rows : groups * tm.Rows;           
             INumberTable nt = New.NumberTable(seqList.Count, columns);
 
             MT.Loop(0, seqList.Count, pIdx => {
@@ -802,15 +802,15 @@ namespace VisuMap {
                     double[] vvs = new double[P[0].Length];  // Local variances at each aa.
                     VectorVariance(P, P1, vvs);
                     // Apply FFT on the mmV and store the result into nt.Matrix[pIdx]
-                    if (trMatrix != null) {
-                        VectorizeChainFT(vvs, trMatrix, R, 0);
+                    if (tm != null) {
+                        VectorizeChainFT(vvs, tm, R, 0);
                     } else {
                         Array.Copy(vvs, R, Math.Min(vvs.Length, nt.Columns));
                     }
                 } else {
                     // apply FFT directly on P
                     for(int row=0; row<P.Length; row++)
-                        VectorizeChainFT32(P[row], trMatrix, R, row * trMatrix.Columns);
+                        VectorizeChainFT32(P[row], tm, R, row * tm.Rows);
                 }
             });
             return nt;
@@ -976,12 +976,12 @@ namespace VisuMap {
                 int q = idxList[2 * k + 1];
                 var bs = bList.GetRange(p, q - p + 1);
                 var V = LocalVariance0(bs, 14);
-                rowList[k] = FourierTrans(tm, V); // apply tm on V.
+                rowList[k] = FourierTransVector(tm, V); // apply tm on V.
             });
             return rowList.ToList();
         }
 
-        double[] FourierTrans(INumberTable tm, double[] dt) {
+        double[] FourierTransVector(INumberTable tm, double[] dt) {
             double[] R = new double[tm.Columns];
             int L = dt.Length;
             double[][] tmM = tm.Matrix as double[][];
@@ -989,8 +989,8 @@ namespace VisuMap {
                 double v = 0.0;
                 for (int k = 0; k < L; k++) {
                     int k1 = (k < L) ? k : (2 * L - 1 - k);
-                    int k2 = k % tmM.Length;
-                    v += dt[k1] * tmM[k2][c];
+                    int k2 = k % tm.Columns;
+                    v += dt[k1] * tmM[c][k2];
                 }
                 R[c] = v;
             }
@@ -1003,17 +1003,17 @@ namespace VisuMap {
             double[][] dtM = dt.Matrix as double[][];  //The coordinates of the point sequences: Each row for a point.
             double[][] tmM = tm.Matrix as double[][];
             if (R == null)
-                R = new double[tm.Columns * dt.Columns];
+                R = new double[tm.Rows * dt.Columns];
             int L = dtM.Length;
             int Columns1 = dtM[0].Length;
-            int Columns2 = tmM[0].Length;
+            int Columns2 = tm.Rows;
             MT.Loop(0, Columns1, c1 => {
                 for (int c2 = 0; c2 < Columns2; c2++) {
                     double v = 0.0;
                     for (int k = 0; k < L; k++) {
                         int k1 = (k < L) ? k : (2 * L - 1 - k);
-                        int k2 = k % tmM.Length;
-                        v += dtM[k1][c1] * tmM[k2][c2];
+                        int k2 = k % tm.Columns;
+                        v += dtM[k1][c1] * tmM[c2][k2];
                     }
                     R[c1 * Columns2 + c2] = v;
                 }
