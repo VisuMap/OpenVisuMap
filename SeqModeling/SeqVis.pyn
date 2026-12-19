@@ -1583,7 +1583,7 @@ def GetMeanShiftChains(bList, msP):
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=None):
 	ii = MapInfo()
-	ii.ws, ii.waveCount, ii.waveLen = 7, 16, 256
+	ii.ws, ii.waveCount, ii.waveLen = 7, 4*16, 256
 	ii.minAngle = 85.0*math.pi/180
 	ii.msP = msP
 	ii.tP = tP
@@ -1617,7 +1617,7 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 			vv.Title = f'Extracted {n} chains out of {len(pList)}'
 			vv.DoEvents()
 		if idxPairs.Count > 0:
-			rowList.AddRange( cs.FragmentFT(bList, idxPairs, tm) )	
+			rowList.AddRange( cs.FragmentFT2(bList, idxPairs, tm) )	
 	if (rowList.Count < 5) or (rowList.Count != len(rsList)):
 		print('Not enought data selected!')
 		print(f'{rowList.Count} {len(rsList)}')
@@ -1630,5 +1630,7 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 
 	mp = RunMds(mds, info=ii, repeats=repeats)
 	mds.Close()
+	mp.NormalizeView()
+	mp.ClickMenu('SeqVis/VisSz')
 	return mp
 

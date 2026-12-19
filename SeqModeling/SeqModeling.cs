@@ -966,6 +966,37 @@ namespace VisuMap {
             return rowList.ToList();
         }
 
+        public List<double[]> FragmentFT2(List<IBody> bList = null, List<int> idxList = null, INumberTable tm = null) {
+            if (bList == null)
+                return new List<double[]>();
+            int L = idxList.Count / 2;
+            double[][] rowList = new double[L][];
+            MT.Loop(0, L, k => {
+                int p = idxList[2 * k];
+                int q = idxList[2 * k + 1];
+                var bs = bList.GetRange(p, q - p + 1);
+                var V = LocalVariance0(bs, 14);
+                rowList[k] = FourierTrans(tm, V); // apply tm on V.
+            });
+            return rowList.ToList();
+        }
+
+        double[] FourierTrans(INumberTable tm, double[] dt) {
+            double[] R = new double[tm.Columns];
+            int L = dt.Length;
+            double[][] tmM = tm.Matrix as double[][];
+            for (int c = 0; c < tm.Columns; c++) {
+                double v = 0.0;
+                for (int k = 0; k < L; k++) {
+                    int k1 = (k < L) ? k : (2 * L - 1 - k);
+                    int k2 = k % tmM.Length;
+                    v += dt[k1] * tmM[k2][c];
+                }
+                R[c] = v;
+            }
+            return R;
+        }
+
         public double[] FourierTrans(INumberTable tm, INumberTable dt, double[] R = null) {
             // DO matrix multiplication dt * tm where dt and tm are 
             // both column-set potentially with different number of rows.
@@ -1075,6 +1106,28 @@ namespace VisuMap {
                     right = Math.Max(0, right);
                 }
                 varList[k] = Vector3.Distance(M[left], Q[right]);
+            });
+            return varList;
+        }
+
+        // works like LocalVariance(), but without smoothening step
+        public double[] LocalVariance0(IList<IBody> bs, int winSize) {
+            double[] varList = new double[bs.Count];
+            var P = bs.Select(b => b.ToV3()).ToArray();
+            var M = MovingWindowMean0(P, winSize);
+            int ws = 4 * winSize;
+            MT.Loop(0, varList.Length, k => {
+                int left = k - ws;
+                int right = k + ws;
+                if (left < 0) {
+                    left = -left;
+                    left = Math.Min(left, M.Length - 1);
+                }
+                if (right >= P.Length) {
+                    right = 2 * P.Length - right - 1;
+                    right = Math.Max(0, right);
+                }
+                varList[k] = Vector3.Distance(M[left], P[right]);
             });
             return varList;
         }

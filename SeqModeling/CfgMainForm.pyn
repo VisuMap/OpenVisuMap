@@ -107,11 +107,11 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			mp = CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), frgAlg='MeanShift', msP=
-				#(14,  50,0.5,5,  24,36,  1320,4000,35,'ms'))
-				(0,    7,0.5,5,   24,36,  320,4000,65, 'bs'))
-				#smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
-			mp.ClickMenu('SeqVis/VisSz')
+			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), frgAlg='MeanShift', msP=
+				(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
+			#smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
+			#(0,    7,0.5,5,   24,36,  320,4000,65, 'bs'))
+			
 
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
@@ -200,18 +200,13 @@ def DoSimpleMenues(menuKey, pId, pList):
 MainMain(vv.EventSource.Item)
 
 '''
+tm = GetFourier(256, 64)
+New.BarBand(tm).Show()
 
-from sklearn.datasets import make_swiss_roll
-def _manifold(maker, n=20000):
-    X, t = maker(n, noise=0.05, random_state=0)
-    return X.astype(np.float32), np.minimum((np.argsort(np.argsort(t)) * 8) // n, 7).astype(np.int64)
-dt = _manifold(make_swiss_roll)
-nt = mm.ToTable(np.ascontiguousarray(dt[0]))
-New.Map3DView( New.BodyList(nt) ).Show()
 
-SubChainLoop('MS-B', msP=(0,  7,0.5,5,  24,36,  320,4000,40, 'bs'))
 
-SubChainLoop('MS-B', msP=(14,  50,0.5,5,  24,36,  320,4000,38, 'ms'))
+
+SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  300,500, 35, 'ms'))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)
