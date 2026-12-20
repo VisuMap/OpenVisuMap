@@ -527,14 +527,14 @@ def GetFourierTransSeq(pList, tm, aaGroups, winSize, intp=4):
 			seqList.append( pTable.StringAt(rowIdx, 2) )	
 	return cs.VectorizeProtein(seqList, aaGroups, tm, winSize, intp)
 
-def GetLocalVarianceFT(pList, tm, winSize, intp):
+def GetLocalVarianceFT(pList, tm, winSize):
 	dt = New.NumberTable(len(pList), tm.Rows)
-	for row, pId in enumerate(pList):
-		bList = LoadChain(pId)
-		bList = InterpolateChain(bList, intp=intp)
-		vs = cs.LocalVariance0(bList, winSize)
-		cs.FourierTransVector(tm, vs, dt.Matrix[row])
-		dt.RowSpecList[row].Id = pId
+	chList = cs.NewBodyList2()
+	for k, pId in enumerate(pList):
+		dt.RowSpecList[k].Id = pId
+		chList.Add(LoadChainX(pId))
+	vv.Title = f'Loaded {len(pList)} chains'
+	cs.LocalVarianceFT(chList, tm, winSize, dt.Matrix)
 	return dt
 
 # CreateProteinMaps() is a fast version of UnFoldProteinList(), it is limited to sequences with less than 23K PP.
@@ -660,7 +660,7 @@ def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winS
 		case 'sFT': 	
 			dt = GetFourierTransSeq(pList, tm, aaGroups, winSize, intp)
 		case 'lvFT':
-			dt = GetLocalVarianceFT(pList, tm, winSize, intp)
+			dt = GetLocalVarianceFT(pList, tm, winSize)
 		case _:
 			vv.Message('Invalid vectorization type: ' + vType)
 			return

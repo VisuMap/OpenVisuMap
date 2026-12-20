@@ -216,6 +216,16 @@ def LoadChain(chId):
 		UnpackChain(chId[:4])
 	return cs.LoadChain3D(cacheFile)
 
+def LoadChainX(chId):
+	if not hasattr(vv, 'ChainCache'):
+		vv.ChainCache = {}
+	if chId in vv.ChainCache:
+		return vv.ChainCache[chId]
+	else:
+		ch = LoadChain(chId)
+		vv.ChainCache[chId] = ch
+		return ch
+
 def LoadSeq(pId):
 	cacheFile = ChainCacheFile(pId)
 	if exists(cacheFile):

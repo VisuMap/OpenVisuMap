@@ -1133,6 +1133,19 @@ namespace VisuMap {
             return varList;
         }
 
+        // Needed to construct a chList parameter for LocalVarianceFT().
+        public List<List<IBody>> NewBodyList2() {
+            return new List<List<IBody>>();
+        }
+
+        public void LocalVarianceFT(List<List<IBody>> chList, INumberTable tm, int winSize, double[][] Matrix) {
+            MT.Loop(0, chList.Count, k => {
+                List<IBody> bList = Interpolate3D(chList[k], 8, 0);
+                var vs = LocalVariance0(bList, winSize);
+                FourierTransVector(tm, vs, Matrix[k]);
+            });
+        }
+
         #region MeanShift()
         static void MeanShift0(Vector3[] P, int winSize, Vector3[] M) {
             if ((P == null) || (P.Length == 0) || (winSize < 0))
