@@ -1082,6 +1082,8 @@ def ShowAASeq(pMap):
 			b.Type = pSelected[k+1].Type
 		elif b.Type == SeqMap_TAIL and k > 0:
 			b.Type = pSelected[k-1].Type
+	ii = MapInfo(pMap)
+	isChainMap = ii.Has('MapType') and ii.MapType == 'ChainMap'
 	pSeq = []
 	preType = -1
 	for b in pSelected:
@@ -1090,7 +1092,9 @@ def ShowAASeq(pMap):
 				pSeq.append('\n')
 			preType = b.Type
 			pSeq.append(f'[{b.Type}]:')
-		if (b.Id[0] == 'A'):
+		if isChainMap and not b.Hidden:
+			pSeq.append(b.Name[0])
+		elif (b.Id[0] == 'A'):
 			nm = b.Name
 			if (nm[0] == 'r') or (nm[0] == 'd'):
 				pSeq.append(nm[2])
@@ -1099,7 +1103,7 @@ def ShowAASeq(pMap):
 	pSeq = ''.join(pSeq)
 	description = info.Get("PT") if info.Has('PT') else 'XXX'
 	tp = New.TextPanel(f'Protein: {info.Get("pId")}, {len(pSeq)}: {description}', pSeq)
-	cs.NormalizeChain(pSelected, 0, True)
+	#cs.NormalizeChain(pSelected, 0, True)
 	tp.AddLine('\n')
 	for pn, pv in info.__dict__.items():
 		if pv:
@@ -1500,7 +1504,7 @@ def ShowSubChains():
 			ch = chList[id]
 		else:
 			ch = LoadChain(id)
-			ch = Interpolate(ch, 8, hidIntp=False)
+			ch = Interpolate(ch, 8, hidIntp=True)
 			chList[id] = ch
 		ch = ch.GetRange(i0, i1-i0)
 		for bd in ch:
@@ -1519,6 +1523,9 @@ def LoopAllChains(chainList, chIdList):
 				b.Type = 1
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
+	ii = MapInfo(mp)
+	ii.MapType = 'ChainMap'
+	ii.Save()
 	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, idOfChain])
 	vp.StepSize = 1
 	vp.ScanningPause = 500
@@ -1588,7 +1595,7 @@ def GetMeanShiftChains(bList, msP):
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=None):
 	ii = MapInfo()
-	ii.ws, ii.waveCount, ii.waveLen = 7, 4*16, 256
+	ii.ws, ii.waveCount, ii.waveLen = 7, 3*16, 256
 	ii.minAngle = 85.0*math.pi/180
 	ii.msP = msP
 	ii.tP = tP
@@ -1633,7 +1640,6 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 			rowList.AddRange( cs.FragmentFT2(bList, idxPairs, tm) )	
 	if (rowList.Count < 5) or (rowList.Count != len(rsList)):
 		print('Not enought data selected!')
-		print(f'{rowList.Count} {len(rsList)}')
 		return
 	nt = New.NumberTable( rowList.ToArray(), rsList, None)	
 

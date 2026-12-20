@@ -54,6 +54,9 @@ def ShowProteinList(pList, includeHA=False, atName=None, gsize=1.0, gopacity=0.7
 		chainNames = GetChainName(pId)
 		mp = ShowPDB(pId, chainNames=chainNames, includeHA=includeHA, 
 				intp=intp, glyphSize=gsize, glyphOpacity=gopacity)
+		ii = MapInfo(mp)
+		ii.MapType = 'BodyMap'
+		ii.Save()
 		if mpSz:
 			mp.ResizeClient(mpSz[0], mpSz[1])
 		if mapStore != None:	
