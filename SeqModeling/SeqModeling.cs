@@ -981,8 +981,9 @@ namespace VisuMap {
             return rowList.ToList();
         }
 
-        double[] FourierTransVector(INumberTable tm, double[] dt) {
-            double[] R = new double[tm.Rows];
+        public double[] FourierTransVector(INumberTable tm, double[] dt, double[] R = null) {
+            if (R == null)
+                R = new double[tm.Rows];
             int L = dt.Length;
             double[][] tmM = tm.Matrix as double[][];
             for (int c = 0; c < tm.Rows; c++) {

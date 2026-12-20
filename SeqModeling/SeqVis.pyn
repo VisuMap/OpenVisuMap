@@ -527,6 +527,16 @@ def GetFourierTransSeq(pList, tm, aaGroups, winSize, intp=4):
 			seqList.append( pTable.StringAt(rowIdx, 2) )	
 	return cs.VectorizeProtein(seqList, aaGroups, tm, winSize, intp)
 
+def GetLocalVarianceFT(pList, tm, winSize, intp):
+	dt = New.NumberTable(len(pList), tm.Rows)
+	for row, pId in enumerate(pList):
+		bList = LoadChain(pId)
+		bList = InterpolateChain(bList, intp=intp)
+		vs = cs.LocalVariance0(bList, winSize)
+		cs.FourierTransVector(tm, vs, dt.Matrix[row])
+		dt.RowSpecList[row].Id = pId
+	return dt
+
 # CreateProteinMaps() is a fast version of UnFoldProteinList(), it is limited to sequences with less than 23K PP.
 def CreateProteinMaps(pList, samplingDist, maxItems, atlasName, tP):
 	global ctrPressed
@@ -639,13 +649,6 @@ def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winS
 	# vectorizing the sequence to a table.
 	PreloadChainList(pList)
 	tm = GetFourier(waveLen, waveCount)	
-	'''
-	#Scaling base vectors to reduce dominance of the first base that reflect the seq-length.
-	for row, f in enumerate([0.25, 0.5, 0.5]): 
-		R = tm.Matrix[row]
-		for col in range(tm.Columns):
-			R[col] *= f
-	'''
 
 	match vType:
 		case 'mwV':
@@ -656,6 +659,8 @@ def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winS
 			dt = GetFourierTrans(pList, tm, winSize=winSize, intp=intp)
 		case 'sFT': 	
 			dt = GetFourierTransSeq(pList, tm, aaGroups, winSize, intp)
+		case 'lvFT':
+			dt = GetLocalVarianceFT(pList, tm, winSize, intp)
 		case _:
 			vv.Message('Invalid vectorization type: ' + vType)
 			return

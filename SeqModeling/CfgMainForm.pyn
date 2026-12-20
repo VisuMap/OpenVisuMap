@@ -60,8 +60,8 @@ def MainMain(menuKey):
 			ppl_ = np.clip(ppl_, 0.01, 0.2)
 			def PM2(*args, **kwargs):
 				ProteinMap2(pList,vt,1000, save2Map=vt, filterP=(0.0, 10, 0), gSize=1.0, justShDt=ctrPressed, *args,**kwargs)
-			#vcList = ['sFT', 'tFT', 'pFT', 'mwV']
-			vcList = ['mwV']
+			#vcList = ['sFT', 'tFT', 'pFT', 'mwV', 'lvFT]
+			vcList = ['lvFT']
 			for vt in vcList: 
 				match vt:
 					case 'mwV': 
@@ -71,6 +71,8 @@ def MainMain(menuKey):
 						PM2(ftP=(16, 512), winSize=ws, intp=8, tSNE=(ppl_, 6.0, 1.0))
 					case 'pFT':	
 						PM2(ftP=(8, 512),   winSize=49, intp=0, tSNE=(ppl_, 4.0, 1.0))
+					case 'lvFT':
+						PM2(ftP=(32, 256),   winSize=14, intp=8, tSNE=(ppl_, 4.0, 1.0))						
 					case 'tFT':	
 						PM2(ftP=(16, 512), tSNE=(ppl_, 4.0, 1.0))	
 					case 'sFT':	
