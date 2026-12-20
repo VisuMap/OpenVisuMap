@@ -67,13 +67,8 @@ def ShowProteinList(pList, includeHA=False, atName=None, gsize=1.0, gopacity=0.7
 			mp.NormalizeView().ResizeClient(600, -1)
 			mapList.append(mp)
 	if mapStore != None:
-		ma = mapStore.atlas
-		for item in ma.Items: 
+		for item in mapStore.atlas.Items: 
 			item.IconWidth = 250
-		ma.Show()
-		ma.ArrangeItems(False)
-		ma.OnItemsSelected = ''
-		del mapStore
 	else:
 		vv.GuiManager.TileAllWindows(mapList)
 	if len(mapList) == 1:
