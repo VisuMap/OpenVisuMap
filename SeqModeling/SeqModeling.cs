@@ -1142,7 +1142,13 @@ namespace VisuMap {
             MT.Loop(0, chList.Count, k => {
                 List<IBody> bList = Interpolate3D(chList[k], 8, 0);
                 var vs = LocalVariance0(bList, winSize);
-                FourierTransVector(tm, vs, Matrix[k]);
+                double[] R = Matrix[k];
+                FourierTransVector(tm, vs, R);
+                if ( vs.Length > 400 ) {
+                    double f = (vs.Length - 400.0) / 200.0;
+                    for (int col = 0; col < R.Length; col++)
+                        R[col] /= f;
+                }
             });
         }
 

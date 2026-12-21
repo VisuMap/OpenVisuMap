@@ -73,12 +73,15 @@ def LinkSubChainMap(mp):
 		
 def VisualizeChainSize(mp):
 	bs = mp.BodyList
-	vs = [float(b.Name) for b in bs]
+	if bs[0].Name is None or bs[0].Name == '':
+		vs = [vv.Dataset.DoubleAt(b.Id, 3) for b in bs]
+	else:
+		vs = [float(b.Name) for b in bs]
 	maxV = max(vs)
 	minV = min(vs)
 	sSz = (maxV - minV)/64
-	for b in bs: 
-		b.Type =  int ( (float(b.Name) - minV)/sSz )
+	for k, b in enumerate(bs):
+		b.Type =  int ( (vs[k] - minV)/sSz )
 	mp.GlyphSize = 0.25
 	mp.RedrawBodies()
 
