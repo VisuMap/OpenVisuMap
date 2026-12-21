@@ -52,7 +52,9 @@ def MainMain(menuKey):
 				vv.Message('No protein has been selected')
 			return
 	match menuKey:
-		case '<Import>':  # called when executing the <Import> label
+		case '<Import>':  
+			# called when executing the <Import> label. This block will force 
+			# singleton behavior of cs and vv.ChainCache.
 			if 'cs' not in globals(): 
 				vv.ChainCache = {}
 				cs = LoadSeqModeling()			
@@ -73,7 +75,7 @@ def MainMain(menuKey):
 					case 'pFT':	
 						PM2(ftP=(8, 512),   winSize=49, intp=0, tSNE=(ppl_, 4.0, 1.0))
 					case 'lvFT':
-						PM2(ftP=(64, 512), winSize=28, tSNE=(0.2, 8.0, 1.0))						
+						PM2(ftP=(64, 512), winSize=7*2, tSNE=(0.2, 8.0, 1.0))						
 					case 'tFT':	
 						PM2(ftP=(16, 512), tSNE=(ppl_, 4.0, 1.0))	
 					case 'sFT':	

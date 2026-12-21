@@ -210,19 +210,15 @@ def ShowBetaSheet():
 	vv.SelectedItems = [b.Id for b in pp.BodyList if b.Name[-1]=='b']
 
 
-def LoadChain0(chId):
-	cacheFile = ChainCacheFile(chId)
-	if not exists(cacheFile):
-		UnpackChain(chId[:4])
-	return cs.LoadChain3D(cacheFile)
-
 def LoadChain(chId):
 	if chId in vv.ChainCache:
 		return vv.ChainCache[chId]
-	else:
-		ch = LoadChain0(chId)
-		vv.ChainCache[chId] = ch
-		return ch
+	cacheFile = ChainCacheFile(chId)
+	if not exists(cacheFile):
+		UnpackChain(chId[:4])
+	ch = cs.LoadChain3D(cacheFile)
+	vv.ChainCache[chId] = ch
+	return ch
 
 def LoadSeq(pId):
 	cacheFile = ChainCacheFile(pId)
