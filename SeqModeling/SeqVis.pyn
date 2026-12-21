@@ -532,7 +532,7 @@ def GetLocalVarianceFT(pList, tm, winSize):
 	chList = cs.NewBodyList2()
 	for k, pId in enumerate(pList):
 		dt.RowSpecList[k].Id = pId
-		chList.Add(LoadChainX(pId))
+		chList.Add(LoadChain(pId))
 	vv.Title = f'Loaded {len(pList)} chains'
 	cs.LocalVarianceFT(chList, tm, winSize, dt.Matrix)
 	return dt

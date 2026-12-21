@@ -54,6 +54,7 @@ def MainMain(menuKey):
 	match menuKey:
 		case '<Import>':  # called when executing the <Import> label
 			if 'cs' not in globals(): 
+				vv.ChainCache = {}
 				cs = LoadSeqModeling()			
 		case 'P-Map':
 			ppl_ = round(2000.0/len(pList), 4)
