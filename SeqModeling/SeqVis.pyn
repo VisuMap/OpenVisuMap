@@ -1620,10 +1620,9 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 			R[col] *= f
 	'''
 
-	rowList, rsList = cs.FragmentFT(), []
+	rowList, rsList = cs.NewBodyList2(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
-		idxPairs = New.IntArray()
 		if frgAlg == 'Frg':
 			idxList = cs.BendChain(bList, 8, ii.minAngle) 
 		elif frgAlg == 'Bend':
@@ -1636,17 +1635,17 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 		for k in range(0, idxList.Count, 2):
 			p, q = idxList[k], idxList[k+1]
 			rsList.append( New.RowSpec(f'{pId}_{p}_{q}', str(q-p), chType) )
-			idxPairs.Add(p)
-			idxPairs.Add(q)
+			rowList.Add( bList.GetRange(p, q-p+1) )
 		if n % 100 == 0:
 			vv.Title = f'Extracted {n} chains out of {len(pList)}'
 			vv.DoEvents()
-		if idxPairs.Count > 0:
-			rowList.AddRange( cs.FragmentFT2(bList, idxPairs, tm) )	
 	if (rowList.Count < 5) or (rowList.Count != len(rsList)):
 		print('Not enought data selected!')
 		return
-	nt = New.NumberTable( rowList.ToArray(), rsList, None)	
+
+	D = vv.Math.NewMatrix(len(rowList), tm.Rows)
+	cs.LocalVarianceFT(rowList, tm, 14, 0, D)
+	nt = New.NumberTable(D, rsList, None)
 
 	epochs, ppl, initE = ii.tP
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl, is3D=ii.is3D,

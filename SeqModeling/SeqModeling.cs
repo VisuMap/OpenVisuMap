@@ -966,21 +966,6 @@ namespace VisuMap {
             return rowList.ToList();
         }
 
-        public List<double[]> FragmentFT2(List<IBody> bList = null, List<int> idxList = null, INumberTable tm = null) {
-            if (bList == null)
-                return new List<double[]>();
-            int L = idxList.Count / 2;
-            double[][] rowList = new double[L][];
-            MT.Loop(0, L, k => {
-                int p = idxList[2 * k];
-                int q = idxList[2 * k + 1];
-                var bs = bList.GetRange(p, q - p + 1);
-                var V = LocalVariance0(bs, 14);
-                rowList[k] = FourierTransVector(tm, V); // apply tm on V.
-            });
-            return rowList.ToList();
-        }
-
         public double[] FourierTransVector(INumberTable tm, double[] dt, double[] R = null) {
             if (R == null)
                 R = new double[tm.Rows];
@@ -1138,22 +1123,24 @@ namespace VisuMap {
             return new List<List<IBody>>();
         }
 
-        public void LocalVarianceFT(List<List<IBody>> chList, INumberTable tm, int winSize, double[][] Matrix) {
-            MT.Loop(0, chList.Count, k => {
-                List<IBody> bList = Interpolate3D(chList[k], 8, 0);
+        public void LocalVarianceFT(List<List<IBody>> chList, INumberTable tm, int winSize, int intp, double[][] Matrix) {
+            MT.Loop(0, chList.Count, k => {                   
+                List<IBody> bList = (intp > 0) ? Interpolate3D(chList[k], intp, 0) : chList[k];
                 var vs = LocalVariance0(bList, winSize);
                 double[] R = Matrix[k];
                 FourierTransVector(tm, vs, R);
+                /*
                 if ( vs.Length > 400 ) {
                     double f = (vs.Length - 400.0) / 200.0;
                     for (int col = 0; col < R.Length; col++)
                         R[col] /= f;
                 }
+                */
             });
         }
 
         #region MeanShift()
-        static void MeanShift0(Vector3[] P, int winSize, Vector3[] M) {
+            static void MeanShift0(Vector3[] P, int winSize, Vector3[] M) {
             if ((P == null) || (P.Length == 0) || (winSize < 0))
                 return;
             int L = P.Length - 1;    
