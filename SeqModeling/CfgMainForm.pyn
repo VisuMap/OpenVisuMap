@@ -112,12 +112,10 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(2000, 0.1, 6.0), frgAlg='MeanShift', msP=
+			CreateSubChainMap(pList, tP=(1000, 0.1, 6.0), frgAlg='MeanShift', msP=
 				(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
 			#smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
-			#(0,    7,0.5,5,   24,36,  320,4000,65, 'bs'))
-			
-
+			#(0,    7,0.5,5,   24,36,  320,4000,65, 'bs'))			
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -206,7 +204,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-A', msP=(14,  50,0.5,5,  24,36,  300,500, 35, 'ms'))
+SubChainLoop('MS-B', msP=(14,  50,0.5,5,  24,36,  300,500, 35, 'ms'))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

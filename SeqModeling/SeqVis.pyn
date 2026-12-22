@@ -1600,7 +1600,7 @@ def GetMeanShiftChains(bList, msP):
 
 def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=None):
 	ii = MapInfo()
-	ii.ws, ii.waveCount, ii.waveLen = 7, 3*16, 256
+	ii.ws, ii.waveCount, ii.waveLen = 7, 48, 256
 	ii.minAngle = 85.0*math.pi/180
 	ii.msP = msP
 	ii.tP = tP
@@ -1612,14 +1612,6 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 	ii.is3D = is3D
 
 	tm = GetFourier(waveCount=ii.waveCount, waveLen=ii.waveLen)
-	'''
-	#Scaling base vectors to reduce dominance of the first base that reflect the seq-length.
-	for row, f in enumerate([0.75, 0.5]): 
-		R = tm.Matrix[row]
-		for col in range(tm.Columns): 
-			R[col] *= f
-	'''
-
 	rowList, rsList = cs.NewBodyList2(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
