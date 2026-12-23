@@ -540,7 +540,7 @@ def GetLocalVarianceFT(pList, tm, winSize):
 		dt.RowSpecList[k].Id = pId
 		chList.Add(LoadChain(pId))
 	vv.Title = f'Loaded {len(pList)} chains'
-	cs.LocalVarianceFT(chList, tm, winSize, dt.Matrix)
+	cs.LocalVarianceFT(chList, tm, winSize, 8, dt.Matrix)
 	return dt
 
 # CreateProteinMaps() is a fast version of UnFoldProteinList(), it is limited to sequences with less than 23K PP.
