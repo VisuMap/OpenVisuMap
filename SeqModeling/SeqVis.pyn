@@ -106,6 +106,10 @@ public void HideInterpolation(List<IBody> bList) {
 			b.Hidden = (b.Id[0] == 'i');
 }
 
+public void CopyDoubleArrays(double[] fromA, double[] toA) {
+	Array.Copy(fromA, toA, Math.Min(fromA.Length, toA.Length));
+}
+
 public List<IBody> SelectAA(List<IBody> bList) {
 	return bList.Where(b=>b.Id[0]=='A').ToList();
 }
@@ -181,6 +185,8 @@ class MapInfo():
 				sInfo += f'{pn:>10}: {pv:<16}\n'
 		return sInfo
 	def ParseStr(self, initStr):
+		if initStr == None:
+			return
 		dic = self.__dict__
 		for f in initStr.split(';'):
 			if f is not None:
@@ -1499,10 +1505,10 @@ def ResetAtlas():
 		if cnt >= 6:
 			pp.ResetView(False)
 
-def ShowSubChains():
+def ShowSubChains(selected):
 	chList = {}
 	chainDict = {}
-	for b in pp.SelectedBodies:
+	for b in selected:
 		fs = b.Id.split('_')
 		id, i0, i1 = fs[0]+'_'+fs[1], int(fs[2]), int(fs[3])
 		if id in chList:
@@ -1515,8 +1521,10 @@ def ShowSubChains():
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
-	chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
-	LoopAllChains(chList, pp.SelectedItems)
+	#chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
+	#LoopAllChains(chList, pp.SelectedItems)
+	ExploreChainsLV0(chainDict.values(), list(chainDict.keys()))
+	
 
 def LoopAllChains(chainList, chIdList):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75, hSize=3)
@@ -1528,12 +1536,14 @@ def LoopAllChains(chainList, chIdList):
 				b.Type = 1
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
+	mp.ZoomByFactor(0.8)
 	ii = MapInfo(mp)
 	ii.MapType = 'ChainMap'
 	ii.Save()
 	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, idOfChain])
 	vp.StepSize = 1
 	vp.ScanningPause = 500
+	print('D')
 	vp.StartScanning()
 
 def UpdateLoopChains():

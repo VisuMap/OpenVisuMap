@@ -1,5 +1,5 @@
 #MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
-# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS BdSh TT
+# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
@@ -121,15 +121,30 @@ def MainMain(menuKey):
 		case 'TT':
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
-			ExploreMeanShift(pId)
+			#ExploreMeanShift(pId)
 			#ExplorerMWM(pId)
+			ExploreChainsLV(pList)
 		case 'MS':
 			MeanShiftSplit(pId)
-		case 'BdSh':
-			ExploreBendShift(pId)
 		case _:
 			DoSimpleMenues(menuKey, pId, pList)
 	if len(selected) == 1: vv.GroupManager.AddGroupLabels('PidHistory', [pId])
+
+def ExploreChainsLV(pList):
+	chList = [ Interpolate(LoadChain(pId), 8) for pId in pList ]
+	ExploreChainsLV0(chList, pList)
+
+def ExploreChainsLV0(chList, pList):
+	chList = sorted( list(chList), key=lambda ch: len(ch), reverse=True)
+	lvList = []
+	for ch in chList:
+		lvList.append( cs.LocalVariance0(ch, 28) )
+	maxColumns = max([lv.Length for lv in lvList])
+	nt = New.NumberTable( len(lvList), maxColumns )
+	for row in range(nt.Rows):
+		ss.CopyDoubleArrays(lvList[row], nt.Matrix[row])
+		nt.RowSpecList[row].Id = pList[row]
+	return New.ValueDiagram(nt).NormalizeView().Show()
 
 def ExplorerMWM(pId):
 	bs = LoadChain(pId)

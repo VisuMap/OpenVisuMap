@@ -56,7 +56,7 @@ def MainMapSnapshot(label):
 		case 'S2':
 			SphereView(MapInfo(pp.Description).pId, unfolding = False)
 		case 'ShCh':
-			ShowSubChains()
+			ShowSubChains(pp.SelectedBodies)
 		case 'ChMp':
 			SubChainMap(pp.GetSelectedBodies())
 		case 'VisSz':
