@@ -114,6 +114,16 @@ public List<IBody> SelectAA(List<IBody> bList) {
 	return bList.Where(b=>b.Id[0]=='A').ToList();
 }
 
+public void SetChainEnding(List<IBody> bList) {
+	if ( (bList == null) || (bList.Count == 0) )
+		return;
+	bList[0].Type = 158;
+	bList[0].Hidden = false;
+	var bt = bList[bList.Count-1];
+	bt.Type = 171;
+	bt.Hidden = false;
+}
+
 public void ShiftScale(IList<IAtlasBaseItem> Items, float scale, float BLeft, float BTop) {
 	foreach(var e in Items) {
 		e.Left = (e.Left - BLeft)/scale;
@@ -384,7 +394,7 @@ def ConfigSeqMap(map, info=None, gsize=6.0, redrawMap=False, mapWidth=0):
 	if mapWidth != 0:
 		map.ScaleMap(mapWidth/map.MapLayout.Width)
 	map.GlyphOpacity = 1.0
-	cs.NormalizeChain(map.BodyList, 184)						
+	cs.NormalizeChain(map.BodyList, 184, False)						
 	if redrawMap:
 		map.ReloadGlyphSet()
 		map.RedrawAll()
@@ -469,7 +479,7 @@ def UpdateLvt():
 def LocalVarianceTrans(pId, winSize=14, intp=8, addCtrl=True):
 	bList = LoadChain(pId)
 	bList = InterpolateChain(bList, intp=intp)
-	cs.NormalizeChain(bList)
+	cs.NormalizeChain(bList, 1, False)
 	info = MapInfo({'pId':pId})
 
 	title = 'Moving Window'
@@ -1521,8 +1531,9 @@ def ShowSubChains(selected):
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
-	#chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
-	#LoopAllChains(chList, pp.SelectedItems)
+	if vv.ModifierKeys.ControlPressed:
+		chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
+		LoopAllChains(chList, pp.SelectedItems)
 	ExploreChainsLV0(chainDict.values(), list(chainDict.keys()))
 	
 
@@ -1534,6 +1545,7 @@ def LoopAllChains(chainList, chIdList):
 		for k, b in enumerate(ch): 
 			if k != 0 and k != len(ch)-1:
 				b.Type = 1
+		ss.SetChainEnding(ch)
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
 	mp.ZoomByFactor(0.8)
@@ -1543,7 +1555,6 @@ def LoopAllChains(chainList, chIdList):
 	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, idOfChain])
 	vp.StepSize = 1
 	vp.ScanningPause = 500
-	print('D')
 	vp.StartScanning()
 
 def UpdateLoopChains():

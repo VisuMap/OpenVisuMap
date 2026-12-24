@@ -22,7 +22,7 @@ def ShowSphere3(pId):
 	bList = cs.ToSphere(bList, 0)
 	bList = cs.ToSphere(bList, 0.9)
 	bList = Interpolate(bList, intp=32, hidIntp=True)
-	cs.NormalizeChain(bList)
+	cs.NormalizeChain(bList, 1, False)
 	mp = ShowBodyList(bList, hSize=2, gSize=3.0, gOpacity=0.5, info=MapInfo('pId:'+pId))
 	mp.ShowBoundingBox = False
 	mp.RedrawAll()
@@ -39,7 +39,7 @@ def UpdateSphere():
 	if unfolding:
 		bs = cs.TorsionUnfold(bList, cf)
 		bs = InterpolateChain(bs, intp=32, hidIntp=True)
-		cs.NormalizeChain(bs)
+		cs.NormalizeChain(bs, 1, False)
 		mp.MoveBodiesTo(bs, 5, 50, 0, 0)
 	else:
 		bs = New.BodyListClone(bList)
@@ -49,7 +49,7 @@ def UpdateSphere():
 			bs = New.BodyList( [b for b in bs if b.Id[0] != 'i'] )
 		cs.ShrinkSphere(bs, cf)
 		bs = InterpolateChain(bs, intp=32, hidIntp=True)
-		cs.NormalizeChain(bs)
+		cs.NormalizeChain(bs, 1, False)
 		bs.Insert(0, New.Body('ic', bs[0].Name, 144) )	
 		cs.ShiftChain(bs, 200, 200, 250)
 		mp.MoveBodiesTo(bs, 1, 0, 0, 0)		
@@ -72,7 +72,7 @@ def BodyListSphereView(pId, bList, unfolding):
 		mp = ShowBodyList(bs, gSize=1.5, gOpacity=0.5, hSize=3)
 		mp.MoveBodiesTo(bs, 5, 50, 0, 0)
 	else:
-		cs.NormalizeChain(bs)
+		cs.NormalizeChain(bs, 1, False)
 		bs.Insert(0, New.Body('ic', bs[0].Name, 144) )	
 		mp = ShowBodyList(bs, gSize=2.0, gOpacity=0.5, hSize=3)
 	mp.CentralizeView(False)

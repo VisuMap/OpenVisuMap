@@ -69,7 +69,7 @@ namespace VisuMap {
             }
         }
 
-        public void NormalizeChain(List<IBody> bList, int chType = 1, bool hidIntp = false) {
+        public void NormalizeChain(List<IBody> bList, int chType, bool hidIntp) {
             foreach (var b in bList) {
                 if (chType >= 0)
                     b.Type = (short)chType;

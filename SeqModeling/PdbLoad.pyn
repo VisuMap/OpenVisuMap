@@ -124,7 +124,7 @@ def UnFoldProteinList(pList, includeHA=False, wholeComplex=False, tP = None,
 			if not wholeComplex:
 				for b in bList:
 					b.Hidden = False
-				cs.NormalizeChain(bList, 184)						
+				cs.NormalizeChain(bList, 184, False)						
 			bList = Interpolate(bList, intp=intp)
 			if includeHA:
 				bList.AddRange(bList2)
