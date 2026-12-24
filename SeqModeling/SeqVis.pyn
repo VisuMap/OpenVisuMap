@@ -114,16 +114,6 @@ public List<IBody> SelectAA(List<IBody> bList) {
 	return bList.Where(b=>b.Id[0]=='A').ToList();
 }
 
-public void SetChainEnding(List<IBody> bList) {
-	if ( (bList == null) || (bList.Count == 0) )
-		return;
-	bList[0].Type = 158;
-	bList[0].Hidden = false;
-	var bt = bList[bList.Count-1];
-	bt.Type = 171;
-	bt.Hidden = false;
-}
-
 public void ShiftScale(IList<IAtlasBaseItem> Items, float scale, float BLeft, float BTop) {
 	foreach(var e in Items) {
 		e.Left = (e.Left - BLeft)/scale;
@@ -1545,7 +1535,7 @@ def LoopAllChains(chainList, chIdList):
 		for k, b in enumerate(ch): 
 			if k != 0 and k != len(ch)-1:
 				b.Type = 1
-		ss.SetChainEnding(ch)
+		SetChainEnding(ch)
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
 	mp.ZoomByFactor(0.8)
@@ -1554,7 +1544,7 @@ def LoopAllChains(chainList, chIdList):
 	ii.Save()
 	vp = NewValueSelector(0, len(chainList)-1, 0, 'UpdateLoopChains()', [mp, chainList, idOfChain])
 	vp.StepSize = 1
-	vp.ScanningPause = 500
+	vp.ScanningPause = 400
 	vp.StartScanning()
 
 def UpdateLoopChains():
@@ -1562,7 +1552,7 @@ def UpdateLoopChains():
 	chain = chs[int(pp.CurrentValue)]
 	if IsCreated(mp):
 		if mp.BodyList.Count == chain.Count:
-			mp.MoveBodiesTo(chain, 10, 40, 0, 0)
+			mp.MoveBodiesTo(chain, 10, 30, 0, 0)
 		else:
 			mp.BodyList = chain
 			mp.Redraw()
@@ -1605,6 +1595,15 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 	mds = NewMds(nt, epochs=epochs, initExag=initE, ppl=ppl,
 		glyphScale=5.0, glyphSet=PMap_GLYPHSET, glyphOpacity=0.25)
 	RunMds(mds, repeats=0)
+
+def SetChainEnding(bList):
+	if bList is None or len(bList) == 0:
+		return
+	bList[0].Type = SeqMap_HEAD
+	bList[0].Hidden = False
+	bt = bList[bList.Count-1]
+	bt.Type = SeqMap_TAIL
+	bt.Hidden = False
 
 def GetMeanShiftChains(bList, msP):
 	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr, shf = msP
