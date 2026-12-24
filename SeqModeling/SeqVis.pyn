@@ -48,7 +48,14 @@ ss = New.CsObject('''
 
 public void ExpandSubChains(IMapSnapshot map) {
 	var chains = vv.SelectedItems.ToHashSet();
-	map.SelectedItems = map.BodyList.Where(b=>chains.Contains(b.Name.Split(':')[0])).Select(b=>b.Id).ToList();
+	List<string> subChains = new List<string>();
+	foreach(string id in map.AllItems) {
+		int idx = id.IndexOf('_', 5);
+		string pId = id.Substring(0, idx);
+		if ( chains.Contains(pId) )
+			subChains.Add(id);
+	}
+	map.SelectedItems = subChains;
 }
 
 public void SwapHiddenBodies(List<IBody> bList) {
@@ -1618,12 +1625,13 @@ def GetMeanShiftChains(bList, msP):
 	idxList = cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
 	return idxList
 
-def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg='MeanShift', msP=None):
+def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, ftP=(48, 256), frgAlg='MeanShift', msP=None):
 	ii = MapInfo()
-	ii.ws, ii.waveCount, ii.waveLen = 7, 48, 256
+	ii.ws = 7
 	ii.minAngle = 85.0*math.pi/180
 	ii.msP = msP
 	ii.tP = tP
+	ii.ftP = ftP
 	ii.MapType = 'SubChains'
 	ii.frgAlg = frgAlg
 	ii.DsName = vv.Dataset.Name
@@ -1631,16 +1639,17 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 	ii.pListN = len(pList)
 	ii.is3D = is3D
 
-	tm = GetFourier(waveCount=ii.waveCount, waveLen=ii.waveLen)
 	rowList, rsList = cs.NewBodyList2(), []
 	for n, pId in enumerate(pList):
 		bList = Interpolate(LoadChain(pId), 8, hidIntp=True)
-		if frgAlg == 'Frg':
-			idxList = cs.BendChain(bList, 8, ii.minAngle) 
-		elif frgAlg == 'Bend':
-			idxList = cs.FragmentChain(bList, ii.ws)
-		else:
-			idxList = GetMeanShiftChains(bList, ii.msP)
+		idxList = New.IntArray()
+		match frgAlg:		
+			case 'Bend':
+				idxList = cs.BendChain(bList, 8, ii.minAngle) 
+			case 'Frg':
+				idxList = cs.FragmentChain(bList, ii.ws)
+			case 'MeanShift':
+				idxList = GetMeanShiftChains(bList, ii.msP)
 		if idxList.Count == 0:
 			continue
 		chType = vv.Dataset.BodyForId(pId).Type
@@ -1655,6 +1664,7 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, frgAlg
 		print('Not enought data selected!')
 		return
 
+	tm = GetFourier(waveCount=ii.ftP[0], waveLen=ii.ftP[1])
 	D = vv.Math.NewMatrix(len(rowList), tm.Rows)
 	cs.LocalVarianceFT(rowList, tm, 14, 0, D)
 	nt = New.NumberTable(D, rsList, None)

@@ -67,10 +67,10 @@ def MainMapSnapshot(label):
 # link a sub-chain map to the main map.
 def LinkSubChainMap(mp):
 	if vv.EventSource.Form.Name == 'MapSnapshot':
-		vv.Map.SelectedItems = [b.Name.split(':')[0] for b in mp.SelectedBodies]
+		vv.Map.SelectedItems = [b.Id[:b.Id.index('_', 5)] for b in mp.SelectedBodies]
 	else:  # assuming that the selection is done in the main form.
 		ss.ExpandSubChains(mp)
-		
+
 def VisualizeChainSize(mp):
 	bs = mp.BodyList
 	if bs[0].Name is None or bs[0].Name == '':

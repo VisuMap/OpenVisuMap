@@ -350,7 +350,7 @@ def SubChainLoop(atlasName, msP):
 		vv.Folder.OpenDataset(dn)
 		#MainMain('ChMp')
 		pList = [b.Id for b in vv.Dataset.BodyListEnabled()]
-		CreateSubChainMap(pList, tP=(2000, 0.05, 6.0), msP=msP)
+		CreateSubChainMap(pList, tP=(2000, 0.05, 6.0), ftP=(48, 256),  msP=msP)
 		mp = atStore.AddMap('MapSnapshot', iconWidth=180)
 		if mp is not None: 
 			mp.Close()
