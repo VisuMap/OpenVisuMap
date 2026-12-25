@@ -112,10 +112,15 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(1000, 0.1, 6.0), ftP=(48, 256), frgAlg='MeanShift', msP=
-				(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
-			#smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
-			#(0,    7,0.5,5,   24,36,  320,4000,65, 'bs'))			
+			CreateSubChainMap(pList, tP=(1000, 0.1, 3.0), ftP=(48, 256), frgAlg='MeanShift',
+				msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
+			'''
+			CreateSubChainMap(pList, tP=(1000, 0.1, 6.0), ftP=(48, 256), frgAlg='Frg', frgWS=16)
+			CreateSubChainMap(pList, tP=(1000, 0.025, 6.0), ftP=(48, 256), frgAlg='Bend')
+			CreateSubChainMap(pList, tP=(1000, 0.1, 3.0), ftP=(48, 256), frgAlg='MeanShift',
+				msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
+				smWS,  msWS,msGain,msSteps,  lvWS,smWS2,  minLen,rgLen,lvThr,shf
+			'''
 		case 'Hx': # Mark all helixes
 			MarkAllHelix(pId)
 		case 'TT':
@@ -132,19 +137,21 @@ def MainMain(menuKey):
 
 def ExploreChainsLV(pList):
 	chList = [ Interpolate(LoadChain(pId), 8) for pId in pList ]
-	ExploreChainsLV0(chList, pList)
+	ExploreChainsLV0(chList, pList, winSize=7*4)
 
-def ExploreChainsLV0(chList, pList):
+def ExploreChainsLV0(chList, pList, winSize=7*4):
 	chList = sorted( list(chList), key=lambda ch: len(ch), reverse=True)
 	lvList = []
 	for ch in chList:
-		lvList.append( cs.LocalVariance0(ch, 28) )
+		lvList.append( cs.LocalVariance0(ch, winSize) )
 	maxColumns = max([lv.Length for lv in lvList])
 	nt = New.NumberTable( len(lvList), maxColumns )
 	for row in range(nt.Rows):
 		ss.CopyDoubleArrays(lvList[row], nt.Matrix[row])
 		nt.RowSpecList[row].Id = pList[row]
-	return New.ValueDiagram(nt).NormalizeView().Show()
+	vd = New.ValueDiagram(nt).NormalizeView()
+	vd.ReferenceType = 0
+	vd.Show()
 
 def ExplorerMWM(pId):
 	bs = LoadChain(pId)

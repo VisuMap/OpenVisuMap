@@ -1531,7 +1531,7 @@ def ShowSubChains(selected):
 	if vv.ModifierKeys.ControlPressed:
 		chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
 		LoopAllChains(chList, pp.SelectedItems)
-	ExploreChainsLV0(chainDict.values(), list(chainDict.keys()))
+	ExploreChainsLV0(chainDict.values(), list(chainDict.keys()), winSize=28)
 	
 
 def LoopAllChains(chainList, chIdList):
@@ -1625,9 +1625,9 @@ def GetMeanShiftChains(bList, msP):
 	idxList = cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
 	return idxList
 
-def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, ftP=(48, 256), frgAlg='MeanShift', msP=None):
+def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, ftP=(48, 256), frgAlg='MeanShift', frgWS=7, msP=None):
 	ii = MapInfo()
-	ii.ws = 7
+	ii.frgWS = frgWS
 	ii.minAngle = 85.0*math.pi/180
 	ii.msP = msP
 	ii.tP = tP
@@ -1645,9 +1645,9 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, ftP=(4
 		idxList = New.IntArray()
 		match frgAlg:		
 			case 'Bend':
-				idxList = cs.BendChain(bList, 8, ii.minAngle) 
+				idxList = cs.BendChain(bList, intp=8, minAngle=ii.minAngle) 
 			case 'Frg':
-				idxList = cs.FragmentChain(bList, ii.ws)
+				idxList = cs.FragmentChain(bList, winSize=ii.frgWS)
 			case 'MeanShift':
 				idxList = GetMeanShiftChains(bList, ii.msP)
 		if idxList.Count == 0:

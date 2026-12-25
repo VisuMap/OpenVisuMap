@@ -847,9 +847,8 @@ namespace VisuMap {
                 }
             }
             idxList.Add(bendAngles.Count); // The last position of bList[].
-            return idxList;
+            //return idxList;
             
-            /*
             // merging neighboring fragments
             List<int> idxList2 = new List<int>();
             int L = idxList.Count;
@@ -865,7 +864,6 @@ namespace VisuMap {
                 idxList2.Add(idxList[L - 1]);
             }
             return idxList2;
-            */
         }
 
 
