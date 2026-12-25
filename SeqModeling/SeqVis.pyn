@@ -1528,10 +1528,12 @@ def ShowSubChains(selected):
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
+	keyList = list(chainDict.keys())
+	vList = [ chainDict[key] for key in keyList ]
 	if vv.ModifierKeys.ControlPressed:
-		chList = MergeChains(chainDict.values(), list(chainDict.keys()), keepType=True)
+		chList = MergeChains(vList, keyList, keepType=True)
 		LoopAllChains(chList, pp.SelectedItems)
-	ExploreChainsLV0(chainDict.values(), list(chainDict.keys()), winSize=28)
+	ExploreChainsLV0(vList, keyList, winSize=28)
 	
 
 def LoopAllChains(chainList, chIdList):
