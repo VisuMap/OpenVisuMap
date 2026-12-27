@@ -443,9 +443,49 @@ def GetFourier(waveLen, waveCount):
 	# low frequency columns to the beginning of the table; so that the next stmt will select
 	# the low frequency (real and imaginary) bases.
 	tm = tm.SortColumnsOnType(True)
-	coList = list(range(tm.Columns))[0:waveCount]
+	tm = tm.SelectColumns([i for i in range(waveCount)])
 	# transpose the matrix so that base vectors are the rows, to simplify handling afterwords.
-	return tm.SelectColumns(coList).Transpose2()	
+	return tm.Transpose2()	
+
+def GetFourier49():
+	ft = vv.FindPluginObject('WaveTransforms')
+	ft = ft.NewFourier(256)
+	tm = ft.BaseMatrix.SortColumnsOnType(True)
+	tm = tm.SelectColumns([i for i in range(15)])
+	tm = tm.Transpose2()	
+
+	tm.AddRows(7*2+3*4+1*8)
+	M = tm.Matrix
+	L = tm.Columns
+	rsList = tm.RowSpecList
+	delta = 16
+	row = 15
+	for k in range(1, 3):
+		Src = M[k]
+		for step in range(7):
+			shift = delta*(1+step)
+			Dst = M[row]			
+			for col in range(L):
+				Dst[col] = Src[(col+shift)%L]
+			rsList[row].Type = rsList[k].Type
+			row += 1
+	for k in range(3, 7):
+		Src = M[k]
+		for step in range(3):
+			shift = delta*(1+step)
+			Dst = M[row]			
+			for col in range(L):
+				Dst[col] = Src[(col+shift)%L]
+			rsList[row].Type = rsList[k].Type
+			row += 1
+	for k in range(7, 15):
+		Src = M[k]
+		Dst = M[row]			
+		for col in range(L):
+			Dst[col] = Src[(col+delta)%L]
+		rsList[row].Type = rsList[k].Type
+		row += 1
+	return tm
 
 def ReportLoop(k, pId, pList):
 	if (k>0) and (k%500 == 0):
@@ -661,7 +701,8 @@ def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winS
 
 	# vectorizing the sequence to a table.
 	PreloadChainList(pList)
-	tm = GetFourier(waveLen, waveCount)	
+	#tm = GetFourier(waveLen, waveCount)	
+	tm = vv.tm49
 
 	match vType:
 		case 'mwV':
@@ -1308,7 +1349,7 @@ def MergeChains(chainList, pList, keepType=False):
 	chList = []
 	singleChain = len(chainList) == 1
 	for k, bList in enumerate(chainList):
-		bList = cs.PcaAndFlipByHead(New.NumberTable(bList, 3)).ToBodyList()
+		cs.PcaAndFlipByHead(bList)
 		if k == 0:
 			xc = statistics.mean([b.X for b in bList])
 			yc = statistics.mean([b.Y for b in bList])
@@ -1333,7 +1374,7 @@ def Merge2DList(atlas):
 	for k, item in enumerate(atlas.SelectedItems):
 		mp = item.Load()
 		bList = New.BodyListClone(mp.BodyList)
-		cs.NormalizeByFlipping(bList)
+		cs.PcaAndFlipByHead(bList)
 		if k == 0:
 			xc = statistics.mean([b.X for b in bList])
 			yc = statistics.mean([b.Y for b in bList])
@@ -1529,7 +1570,7 @@ def ShowSubChains(selected):
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
 	keyList = list(chainDict.keys())
-	vList = [ chainDict[key] for key in keyList ]
+	vList = list(chainDict.values())
 	if vv.ModifierKeys.ControlPressed:
 		chList = MergeChains(vList, keyList, keepType=True)
 		LoopAllChains(chList, pp.SelectedItems)
@@ -1666,7 +1707,8 @@ def CreateSubChainMap(pList, is3D=False, tP=(1000, 0.05, 6.0), repeats=1, ftP=(4
 		print('Not enought data selected!')
 		return
 
-	tm = GetFourier(waveCount=ii.ftP[0], waveLen=ii.ftP[1])
+	#tm = GetFourier(waveCount=ii.ftP[0], waveLen=ii.ftP[1])
+	tm = vv.tm49
 	D = vv.Math.NewMatrix(len(rowList), tm.Rows)
 	cs.LocalVarianceFT(rowList, tm, 14, 0, D)
 	nt = New.NumberTable(D, rsList, None)

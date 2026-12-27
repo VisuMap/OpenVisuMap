@@ -23,7 +23,7 @@ def ChainCacheFile(chId):
 
 
 def ShowPDB(pId, intp=8, chainNames=None, includeHA=True, hidIntp=False, matchPid=False, unifyId=False,
-		setChainId=False, typeByChainIdx=False, glyphSize=1.0, glyphOpacity=0.75):
+		setChainId=False, typeByChainIdx=False, flipping=False, glyphSize=1.0, glyphOpacity=0.75):
 
 	if includeHA or chainNames==None or len(chainNames)>1:
 		localPath, bsList, bsList2, pdbTitle = LoadCifData(pId, chainNames=chainNames)
@@ -36,6 +36,9 @@ def ShowPDB(pId, intp=8, chainNames=None, includeHA=True, hidIntp=False, matchPi
 
 	if includeHA:
 		bsList.AddRange(bsList2)
+
+	if flipping:
+		cs.PcaAndFlipByHead(bsList)
 
 	info = MapInfo({'pId':pId, 'pLen':bsList.Count, 'intp':intp, 'PTitle':SimplifyTitle(pdbTitle), 'HmAtom':includeHA})
 	mp = ShowBodyList(bsList, gSize=glyphSize, gOpacity=glyphOpacity, info=info)
@@ -52,7 +55,7 @@ def ShowProteinList(pList, includeHA=False, atName=None, gsize=1.0, gopacity=0.7
 	for k, pId in enumerate(pList):
 		vv.Title = f'Loading {pId}: {k+1}-th of {len(pList)}'
 		chainNames = GetChainName(pId)
-		mp = ShowPDB(pId, chainNames=chainNames, includeHA=includeHA, 
+		mp = ShowPDB(pId, chainNames=chainNames, includeHA=includeHA, flipping=True,
 				intp=intp, glyphSize=gsize, glyphOpacity=gopacity)
 		ii = MapInfo(mp)
 		ii.MapType = 'BodyMap'

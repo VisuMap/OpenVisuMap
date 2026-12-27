@@ -1,5 +1,5 @@
 #MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
-# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS TT
+# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS ShMp TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
@@ -57,6 +57,7 @@ def MainMain(menuKey):
 			# singleton behavior of cs and vv.ChainCache.
 			if 'cs' not in globals(): 
 				vv.ChainCache = {}
+				vv.tm49 = GetFourier49()
 				cs = LoadSeqModeling()			
 		case 'P-Map':
 			ppl_ = round(2000.0/len(pList), 4)
@@ -75,7 +76,7 @@ def MainMain(menuKey):
 					case 'pFT':	
 						PM2(ftP=(8, 512),   winSize=49, intp=0, tSNE=(ppl_, 4.0, 1.0))
 					case 'lvFT':
-						PM2(ftP=(64, 512), winSize=7*4, tSNE=(0.2, 8.0, 1.0))						
+						PM2(ftP=(64, 512), winSize=7*4, tSNE=(0.2, 4.0, 1.0))						
 					case 'tFT':	
 						PM2(ftP=(16, 512), tSNE=(ppl_, 4.0, 1.0))	
 					case 'sFT':	
@@ -112,8 +113,8 @@ def MainMain(menuKey):
 			vv.FocusEventEnabled = True
 			vv.EventManager.OnItemFocused('ShowSiblings()')
 		case 'ChMp':
-			CreateSubChainMap(pList, tP=(2000, 0.075, 8.0), ftP=(48, 256), frgAlg='MeanShift',
-				msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
+			CreateSubChainMap(pList, frgAlg='MeanShift',
+				tP=(2000, 0.075, 8.0), ftP=(32, 256), msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
 			'''
 			CreateSubChainMap(pList, tP=(1000, 0.1, 6.0), ftP=(48, 256), frgAlg='Frg', frgWS=16)
 			CreateSubChainMap(pList, tP=(1000, 0.025, 6.0), ftP=(48, 256), frgAlg='Bend')
@@ -126,8 +127,9 @@ def MainMain(menuKey):
 		case 'TT':
 			#ExploreBends(pId)
 			#ExploreLocalVariance(pId)
-			#ExploreMeanShift(pId)
+			ExploreMeanShift(pId)
 			#ExplorerMWM(pId)
+		case 'ShMp':
 			ExploreChainsLV(pList)
 		case 'MS':
 			MeanShiftSplit(pId)
@@ -227,7 +229,7 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-SubChainLoop('MS-D', msP=(14,  50,0.5,5,  24,36,  300,1000, 35, 'ms'))
+SubChainLoop('MS-D', msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

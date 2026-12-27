@@ -47,28 +47,6 @@ namespace VisuMap {
             return bList;
         }
 
-        public void NormalizeByFlipping(List<IBody> bodyList) {
-            int N = bodyList.Count;
-            if (N < 2)
-                return;
-            double xm = bodyList.Select(b => b.X).Average();
-            double ym = bodyList.Select(b => b.Y).Average();
-            double zm = bodyList.Select(b => b.Z).Average();
-
-            bool flipX = (bodyList[0].X < xm);
-            bool flipY = (bodyList[0].Y < ym);
-            bool flipZ = (bodyList[0].Z < zm);
-
-            foreach (var b in bodyList) {
-                if (flipX)
-                    b.X = 2 * xm - b.X;
-                if (flipY)
-                    b.Y = 2 * ym - b.Y;
-                if (flipZ)
-                    b.Z = 2 * zm - b.Z;
-            }
-        }
-
         public void NormalizeChain(List<IBody> bList, int chType, bool hidIntp) {
             foreach (var b in bList) {
                 if (chType >= 0)
@@ -109,6 +87,15 @@ namespace VisuMap {
                     b.Z += dz;
             }
         }
+   
+        public void PcaAndFlipByHead(List<IBody> bList) {
+            INumberTable nt = New.NumberTable(bList, 3);
+            nt = PcaAndFlipByHead(nt);
+            for(int k=0; k<bList.Count; k++) {
+                var R = nt.Matrix[k];
+                bList[k].SetXYZ(R[0], R[1], R[2]);
+            }
+        }
 
 
         // Apply PCA on a sequence of data points and flip the coordinates to keep the
@@ -120,23 +107,27 @@ namespace VisuMap {
             MathUtil.CenteringInPlace(M);
             double[][] E = MathUtil.DoPca(M, 3);
 
-            double[] H = M[0];  // The starting/head point.
-            int cnt = 0;
-            foreach (double[] R in E)
-                if (MathUtil.DotProduct(H, R) < 0) {
-                    cnt++;
-                    for (int col = 0; col < 3; col++)
-                        R[col] = -R[col];
-                }
-
             // Make sure that E is positive
             double dt = E[0][0] * E[1][1] * E[2][2] + E[1][0] * E[2][1] * E[0][2] + E[0][1] * E[1][2] * E[2][0]
                       - E[0][2] * E[1][1] * E[2][0] - E[0][1] * E[1][0] * E[2][2] - E[0][0] * E[2][1] * E[1][2];
-            if ( dt < 0 ) {
+            bool needFlip = (dt < 0);            
+            double[] H = M[0];  // The starting/head point.
+            if (MathUtil.DotProduct(H, E[0]) < 0) {
+                needFlip = !needFlip;
+                for (int col = 0; col < 3; col++)
+                    E[0][col] = -E[0][col];
+            }
+            if (MathUtil.DotProduct(H, E[1]) < 0) {
+                needFlip = !needFlip;
+                for (int col = 0; col < 3; col++)
+                    E[1][col] = -E[1][col];
+            }
+            if (MathUtil.DotProduct(H, E[2]) < 0) {
+                needFlip = !needFlip;
                 for (int col = 0; col < 3; col++)
                     E[2][col] = -E[2][col];
             }
-            
+
             // Do the matrix transformation E*M
             MT.ForEach(M, R => {
                 double x = MathUtil.DotProduct(E[0], R);

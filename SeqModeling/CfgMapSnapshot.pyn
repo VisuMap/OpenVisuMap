@@ -67,7 +67,9 @@ def MainMapSnapshot(label):
 # link a sub-chain map to the main map.
 def LinkSubChainMap(mp):
 	if vv.EventSource.Form.Name == 'MapSnapshot':
-		vv.Map.SelectedItems = [b.Id[:b.Id.index('_', 5)] for b in mp.SelectedBodies]
+		pList = list(set( [id[:id.index('_', 5)] for id in mp.SelectedItems] ))
+		print(f'{len(pList)}, {len(mp.SelectedItems)}')
+		vv.Map.SelectedItems = pList
 	else:  # assuming that the selection is done in the main form.
 		ss.ExpandSubChains(mp)
 
