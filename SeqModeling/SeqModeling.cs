@@ -90,7 +90,7 @@ namespace VisuMap {
    
         public void PcaAndFlipByHead(List<IBody> bList) {
             INumberTable nt = New.NumberTable(bList, 3);
-            nt = PcaAndFlipByHead(nt);
+            PcaAndFlipByHead(nt.Matrix as double[][]);
             for(int k=0; k<bList.Count; k++) {
                 var R = nt.Matrix[k];
                 bList[k].SetXYZ(R[0], R[1], R[2]);
@@ -100,30 +100,27 @@ namespace VisuMap {
 
         // Apply PCA on a sequence of data points and flip the coordinates to keep the
         // the coordinates of the first point ( the head ) all positive.
-        public INumberTable PcaAndFlipByHead(INumberTable nt) {
-            if ( (nt.Rows < 3) || (nt.Columns != 3) )
-                return null;
-            double[][] M = nt.Matrix as double[][];
-            MathUtil.CenteringInPlace(M);
+        public void PcaAndFlipByHead(double[][] M) {
+            if ( (M.Length < 3) || (M[0].Length != 3) )
+                return;
+            double[] Center = MathUtil.CenteringInPlace(M);
             double[][] E = MathUtil.DoPca(M, 3);
 
             // Make sure that E is positive
             double dt = E[0][0] * E[1][1] * E[2][2] + E[1][0] * E[2][1] * E[0][2] + E[0][1] * E[1][2] * E[2][0]
                       - E[0][2] * E[1][1] * E[2][0] - E[0][1] * E[1][0] * E[2][2] - E[0][0] * E[2][1] * E[1][2];
-            bool needFlip = (dt < 0);            
+
+            bool isPositive = (dt < 0);    
             double[] H = M[0];  // The starting/head point.
-            if (MathUtil.DotProduct(H, E[0]) < 0) {
-                needFlip = !needFlip;
-                for (int col = 0; col < 3; col++)
-                    E[0][col] = -E[0][col];
+            for(int row=0; row<2; row++) {
+                double[] R = E[row];
+                if (MathUtil.DotProduct(H, R) < 0) {
+                    isPositive = !isPositive;
+                    for (int col = 0; col < 3; col++)
+                        R[col] = -R[col];
+                }
             }
-            if (MathUtil.DotProduct(H, E[1]) < 0) {
-                needFlip = !needFlip;
-                for (int col = 0; col < 3; col++)
-                    E[1][col] = -E[1][col];
-            }
-            if (MathUtil.DotProduct(H, E[2]) < 0) {
-                needFlip = !needFlip;
+            if ( ! isPositive ) {
                 for (int col = 0; col < 3; col++)
                     E[2][col] = -E[2][col];
             }
@@ -133,11 +130,10 @@ namespace VisuMap {
                 double x = MathUtil.DotProduct(E[0], R);
                 double y = MathUtil.DotProduct(E[1], R);
                 double z = MathUtil.DotProduct(E[2], R);
-                R[0] = x;
-                R[1] = y;
-                R[2] = z;
+                R[0] = x + Center[0];
+                R[1] = y + Center[1];
+                R[2] = z + Center[2];
             });
-            return nt;
         }
 
         public IMapSnapshot FitByPCA(IMapSnapshot map, double scale) {
@@ -949,7 +945,7 @@ namespace VisuMap {
                     Row[1] = b.Y;
                     Row[2] = b.Z;
                 }
-                PcaAndFlipByHead(nt);
+                PcaAndFlipByHead(nt.Matrix as double[][]);
                 rowList[k] = FourierTrans(tm, nt);
             });
             return rowList.ToList();

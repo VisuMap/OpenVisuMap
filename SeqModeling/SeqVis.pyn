@@ -443,7 +443,7 @@ def GetFourier(waveLen, waveCount):
 	# low frequency columns to the beginning of the table; so that the next stmt will select
 	# the low frequency (real and imaginary) bases.
 	tm = tm.SortColumnsOnType(True)
-	tm = tm.SelectColumns([i for i in range(waveCount)])
+	tm = tm.SelectColumns(list(range(waveCount)))
 	# transpose the matrix so that base vectors are the rows, to simplify handling afterwords.
 	return tm.Transpose2()	
 
@@ -451,7 +451,7 @@ def GetFourier49():
 	ft = vv.FindPluginObject('WaveTransforms')
 	ft = ft.NewFourier(256)
 	tm = ft.BaseMatrix.SortColumnsOnType(True)
-	tm = tm.SelectColumns([i for i in range(15)])
+	tm = tm.SelectColumns(list(range(15)))
 	tm = tm.Transpose2()	
 
 	tm.AddRows(7*2+3*4+1*8)
