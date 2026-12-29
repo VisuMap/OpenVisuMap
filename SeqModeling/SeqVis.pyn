@@ -253,21 +253,27 @@ class AtlasMapStore():
 		self.rawMap = None
 		if clearAtlas:
 			self.atlas.Clear()
+
 	def AddMap(self, viewName, iconWidth=150):
 		fmList = vv.FindFormList(viewName)
 		if fmList.Count > 0:
 			fm = fmList[fmList.Count - 1]
-			item = self.atlas.CaptureItem(fm)
-			info = MapInfo(fm.Description)
-			if info.Has('pId'):
-				item.Id = item.Name = info.pId
-			item.IsHidden = self.hideItems
-			item.CacheImage = True
-			item.IconWidth = iconWidth
-			item.IconHeight = 0
+			self.AddItem(fm, iconWidth)
 			return fm
 		else:
 			return None
+
+	def AddItem(self, aFrm, iconWidth=150):
+		item = self.atlas.CaptureItem(aFrm)
+		info = MapInfo(aFrm.Description)
+		if info.Has('pId'):
+			item.Id = item.Name = info.pId
+		item.IsHidden = self.hideItems
+		item.CacheImage = True
+		item.IconWidth = iconWidth
+		item.IconHeight = 0
+		return aFrm
+
 	def AddRawMap(self, id, bList, scale, info=None):
 		mp = self.rawMap
 		if mp == None: 
@@ -676,7 +682,7 @@ def CreateProteinMaps(pList, samplingDist, maxItems, atlasName, tP):
 		del mapStore
 
 
-def ProteinMap2(pList, vType='mwV', epochs=2000, is3D=False, save2Map=None, winSize=10, 
+def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, winSize=10, 
 		gSize=0.7, gOpacity=0.2, tSNE=None, tP=None, justShDt=False, intp=8,
 		aaGroups='A', ftP=(33, 1024), staged=False, filterP=(0.0,2,0)):
 	pTable = vv.Dataset
@@ -1619,7 +1625,8 @@ def SubChainMap(pList, tP=(1000, 0.05, 8.0)):
 			subChains[chId] = []
 		subChains[chId].append( (b.Id, idx0, idx1) )	
 	ws, waveCount, waveLen = 7, 16, 256
-	tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
+	#tm = GetFourier(waveCount=waveCount, waveLen=waveLen)
+	tm = vv.tm49
 	rowList, nameList, typeList = cs.FragmentFT(), [], []
 	rowIdList = []
 	for chId in subChains.keys():

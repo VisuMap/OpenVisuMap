@@ -342,9 +342,9 @@ def UpdateBarView():
 	vv.SelectedItems = [p.Id for p in bv.ItemList if p.Value >= bv.ReferenceValue ]
 	bv.Title = f'WinSize: {winSize}, VarThreshold: {bv.ReferenceValue:.3g}'
 
-def SubChainLoop(atlasName, msP):
+def SubChainLoop(atlasName, msP, idxSlice):
 	atStore = AtlasMapStore(atlasName, False)
-	dsList = list(vv.Folder.DatasetNameList)[2:]
+	dsList = list(vv.Folder.DatasetNameList)[idxSlice]
 	for k, dn in enumerate(dsList):
 		print(f'{dn}: {k+1}-th of {len(dsList)}') 
 		vv.Folder.OpenDataset(dn)
@@ -356,3 +356,15 @@ def SubChainLoop(atlasName, msP):
 			mp.Close()
 	print(f"===================== All Done {atlasName} ====== ===== ======= ======")
 
+def ProteinMapLoop(atName, epochs, tSNE, idxSlice):
+	dsList = list(vv.Folder.DatasetNameList)[idxSlice]
+	atStore = AtlasMapStore(atName, False)
+	for k, dn in enumerate(dsList):
+		print(f'{dn}: {k+1}-th of {len(dsList)}') 
+		vv.Folder.OpenDataset(dn)
+		mp = ProteinMap2(vv.AllItems, 'lvFT', epochs, save2Map=False, filterP=(0.0, 10, 0), 
+			gSize=0.5, gOpacity=0.75, winSize=7*4, tSNE=tSNE )
+		mp.NormalizeView()
+		atStore.AddItem(mp, iconWidth=250)
+		mp.Close()
+	print(f"===================== All Done {atName} ====== ===== ======= ======")
