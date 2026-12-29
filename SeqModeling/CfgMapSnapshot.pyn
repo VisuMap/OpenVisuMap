@@ -26,14 +26,17 @@ def MainMapSnapshot(label):
 			pId = MapInfo(pp.Description).pId
 			ShowChimeraX(pId)
 		case '3D':
-			info = MapInfo(pp.Description)				
-			if info.Has('pId'):
-				pId = info.pId
-				chainNames = info.Get('CNs').split('|') if info.Has('CNs') else None
+			ii = MapInfo(pp.Description)				
+			if ii.Has('pId'):
+				pId = ii.pId
+				chainNames = ii.Get('CNs').split('|') if ii.Has('CNs') else None
+				ShowPDB(pId, intp=8, includeHA=False, chainNames=chainNames) 
+			elif ii.Has('MapType') and ii.MapType=='P-Map':
+				ShowProteinList(pp.SelectedItems, includeHA=False, intp=32, gsize=1.5, gopacity=0.5)		
 			else:
 				pId = pp.SelectedItems[0]
 				chainNames = GetChainName(pId)
-			ShowPDB(pId, intp=8, includeHA=False, chainNames=chainNames) 
+				ShowPDB(pId, intp=8, includeHA=False, chainNames=chainNames) 
 		case '3Dx':
 			info = MapInfo(pp.Description)				
 			if info.Has('pId'):

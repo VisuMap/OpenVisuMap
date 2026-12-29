@@ -47,11 +47,10 @@ def ShowPDB(pId, intp=8, chainNames=None, includeHA=True, hidIntp=False, matchPi
 
 def ShowProteinList(pList, includeHA=False, atName=None, gsize=1.0, gopacity=0.75, intp=8, mpSz=None):
 	mapList = []
-	if len(pList) >= 12:
-		mapStore = AtlasMapStore(atName, True) if atName!=None else None
+	mapStore = None
+	if len(pList) >= 12 and atName != None:
+		mapStore = AtlasMapStore(atName, True)
 		mapStore.atlas.Description = f'DS:{vv.Dataset.Name}'
-	else:
-		mapStore = None
 	for k, pId in enumerate(pList):
 		vv.Title = f'Loading {pId}: {k+1}-th of {len(pList)}'
 		chainNames = GetChainName(pId)

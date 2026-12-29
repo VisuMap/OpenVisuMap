@@ -35,37 +35,6 @@ def UpdateMeanShift(vp):
 	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
 	info.Save(mp)
 
-
-def ExploreBendShift(pId):
-	bs = LoadChain(pId)
-	bs = Interpolate(bs, intp=8, hidIntp=True)
-	cs.NormalizeChain(bs, -1, hidIntp=True)
-	mp = ShowBodyList(New.BodyListClone(bs), normalize=False)
-	mp.CentralizeView()
-
-	ii = MapInfo()
-	ii.pId = pId
-	ii.winSize, ii.gain, ii.steps = 7, 0.5, 0
-	ii.minV, ii.maxV = 0, 2000
-	ii.stepSz = 1
-	ii.numFmt = 'f0'
-	ii.varName = 'steps'
-	vp = NewValueSelector(ii.minV, ii.maxV, ii.Get(ii.varName), 
-		'UpdateBendShift(pp)',	[bs, mp, ii], stepSize=ii.stepSz, numFmt=ii.numFmt)
-	vp.Title = f'Bend-shift transform: {ii.varName}'
-	UpdateBendShift(vp)
-	#mp.ClickMenu('SeqVis/LV'); vp.Close()
-
-def UpdateBendShift(vp):
-	bs, mp, ii = vp.Tag
-	bList = New.BodyListClone(bs)	
-	curV = vp.CurrentValue
-	if vp.NumberFormat == 'f0': curV = int(curV)
-	ii.Set(ii.varName, curV)
-	cs.BendShift(bList, ii.winSize, ii.gain, ii.steps)
-	mp.MoveBodiesTo(bList, 10, 20, 0, 0)
-	ii.Save(mp)
-
 def	MeanShiftSplit(pId):
 	bs = Interpolate(LoadChain(pId), intp=8, hidIntp=True)
 	cs.SmoothenSeq(bs, winSize=14)
@@ -365,6 +334,10 @@ def ProteinMapLoop(atName, epochs, tSNE, idxSlice):
 		mp = ProteinMap2(vv.AllItems, 'lvFT', epochs, save2Map=False, filterP=(0.0, 10, 0), 
 			gSize=0.5, gOpacity=0.75, winSize=7*4, tSNE=tSNE )
 		mp.NormalizeView()
+		ii = MapInfo(mp)
+		ii.DsName = vv.Dataset.Name
+		ii.MapType = 'P-Map'
+		ii.Save()
 		atStore.AddItem(mp, iconWidth=250)
 		mp.Close()
 	print(f"===================== All Done {atName} ====== ===== ======= ======")

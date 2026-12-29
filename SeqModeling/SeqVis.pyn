@@ -683,7 +683,7 @@ def CreateProteinMaps(pList, samplingDist, maxItems, atlasName, tP):
 
 
 def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, winSize=10, 
-		gSize=0.7, gOpacity=0.2, tSNE=None, tP=None, justShDt=False, intp=8,
+		gSize=0.7, gOpacity=0.2, tSNE=None, tP=None, intp=8,
 		aaGroups='A', ftP=(33, 1024), staged=False, filterP=(0.0,2,0)):
 	pTable = vv.Dataset
 	ppl, initExag, finalExag = tSNE
@@ -702,8 +702,6 @@ def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, win
 	if len(pList) < 2:
 		vv.Message('Not enough data selected!')
 		vv.Return()
-
-	#print(f'Creating map for {len(pList)} chains...')
 
 	# vectorizing the sequence to a table.
 	PreloadChainList(pList)
@@ -727,10 +725,6 @@ def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, win
 	for k, b in enumerate(pTable.BodyListForId(pList)):
 		dt.RowSpecList[k].CopyFromBody(b)
 		dt.RowSpecList[k].Disabled = False
-
-	if justShDt:
-		hm = dt.ShowHeatMap()
-		return
 
 	mds = NewMds(dt, epochs=epochs, is3D=is3D, glyphSize=gSize, glyphOpacity=gOpacity, 
 		staged=staged, initExag=initExag, finalExag=finalExag, ppl=ppl)
@@ -1663,13 +1657,10 @@ def SetChainEnding(bList):
 	bt.Hidden = False
 
 def GetMeanShiftChains(bList, msP):
-	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr, shf = msP
+	smWS, msWS, msGain, msSteps, lvWS, smWS2, minLen, rgLen, lvThr = msP
 	bs = New.BodyListClone(bList)
 	cs.SmoothenSeq(bs, winSize=smWS)
-	if shf == 'ms':
-		cs.MeanShift(bs, msWS, msGain, msSteps)
-	else:
-		cs.BendShift(bs, msWS, msGain, msSteps)
+	cs.MeanShift(bs, msWS, msGain, msSteps)
 	vList = cs.LocalVariance(bs, winSize=lvWS)
 	cs.MWMean(vList, smWS2)
 	idxList = cs.MeanShiftChain(vList, varThr=lvThr, minLen=minLen, maxLen=minLen+rgLen)
