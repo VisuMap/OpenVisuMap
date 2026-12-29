@@ -338,6 +338,6 @@ def ProteinMapLoop(atName, epochs, tSNE, idxSlice):
 		ii.DsName = vv.Dataset.Name
 		ii.MapType = 'P-Map'
 		ii.Save()
-		atStore.AddItem(mp, iconWidth=250)
+		atStore.AddItem(mp, iconWidth=300)
 		mp.Close()
 	print(f"===================== All Done {atName} ====== ===== ======= ======")

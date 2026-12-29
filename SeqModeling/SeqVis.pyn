@@ -748,6 +748,7 @@ def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, win
 			snMap.CopyMap().Close()
 		return None
 	else:
+		snMap.NormalizeView()
 		return snMap
 
 

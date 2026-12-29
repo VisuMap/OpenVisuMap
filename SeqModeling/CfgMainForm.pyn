@@ -63,7 +63,7 @@ def MainMain(menuKey):
 			ppl_ = round(2000.0/len(pList), 4)
 			ppl_ = np.clip(ppl_, 0.01, 0.2)
 			def PM2(*args, **kwargs):
-				ProteinMap2(pList,vt,2000, save2Map=vt, filterP=(0.0, 10, 0), gSize=1.0, *args,**kwargs)
+				ProteinMap2(pList,vt,2000, save2Map=None, filterP=(0.0, 10, 0), gSize=0.5, gOpacity=0.35, *args,**kwargs)
 			#vcList = ['sFT', 'tFT', 'pFT', 'mwV', 'lvFT]
 			vcList = ['lvFT']
 			for vt in vcList: 
@@ -76,7 +76,7 @@ def MainMain(menuKey):
 					case 'pFT':	
 						PM2(ftP=(8, 512),   winSize=49, intp=0, tSNE=(ppl_, 4.0, 1.0))
 					case 'lvFT':
-						PM2(ftP=(64, 512), winSize=7*4, tSNE=(0.2, 8.0, 1.25), staged=True)						
+						PM2(ftP=(64, 512), winSize=7*4, tSNE=(0.2, 4.0, 0.9))
 					case 'tFT':	
 						PM2(ftP=(16, 512), tSNE=(ppl_, 4.0, 1.0))	
 					case 'sFT':	
@@ -152,7 +152,10 @@ def ExploreChainsLV0(chList, pList, winSize=7*4):
 	for row in range(nt.Rows):
 		ss.CopyDoubleArrays(lvList[row], nt.Matrix[row])
 		nt.RowSpecList[row].Id = chKey[chList[row]]
-	vd = New.ValueDiagram(nt).NormalizeView()
+	for k in range(nt.Columns):
+		nt.ColumnSpecList[k].Id = chList[0][k].Id
+	vd = New.ValueDiagram(nt)
+	vd.NormalizeView()
 	vd.ReferenceType = 0
 	vd.Show()
 
@@ -229,9 +232,9 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-ProteinMapLoop('P-Map-X', epochs=2000, tSNE=(0.05, 8.0, 1.25), idxSlice=slice(2, 5))
+ProteinMapLoop('pMap-B', epochs=2000, tSNE=(0.1, 4.0, 0.9), idxSlice=slice(2, None))
 
-SubChainLoop('MS-A', msP=(7,  50,0.5,5,  24,36,  320,1000,35, 'ms'), idxSlice=slice(2, None))
+SubChainLoop('MS-A', msP=(7,  50,0.5,5,  24,36,  320,1000,35), idxSlice=slice(2, None))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)
