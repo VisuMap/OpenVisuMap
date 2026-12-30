@@ -331,13 +331,9 @@ def ProteinMapLoop(atName, epochs, tSNE, idxSlice):
 	for k, dn in enumerate(dsList):
 		print(f'{dn}: {k+1}-th of {len(dsList)}') 
 		vv.Folder.OpenDataset(dn)
-		mp = ProteinMap2(vv.AllItems, 'lvFT', epochs, save2Map=False, filterP=(0.0, 10, 0), 
-			gSize=0.5, gOpacity=0.75, winSize=7*4, tSNE=tSNE )
+		enabled  = [b.Id for b in vv.Dataset.BodyListEnabled()]
+		mp = ProteinMap2(enabled, 'lvFT', epochs, save2Map=False, filterP=(0.0, 10, 0), gSize=0.5, gOpacity=0.75, winSize=7*4, tSNE=tSNE )
 		mp.NormalizeView()
-		ii = MapInfo(mp)
-		ii.DsName = vv.Dataset.Name
-		ii.MapType = 'P-Map'
-		ii.Save()
 		atStore.AddItem(mp, iconWidth=300)
 		mp.Close()
 	print(f"===================== All Done {atName} ====== ===== ======= ======")

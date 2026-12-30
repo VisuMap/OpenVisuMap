@@ -168,8 +168,8 @@ class MapInfo():
 	def Set(self, name, value):
 		setattr(self, name, value)
 		return self
-	def Get(self, name):
-		return getattr(self, name)
+	def Get(self, attrName):
+		return getattr(self, attrName) if hasattr(self, attrName) else None
 	def Has(self, attrName):
 		return hasattr(self, attrName)
 	def Add(self, aList):
@@ -178,7 +178,7 @@ class MapInfo():
 	def SetMds(self, mds):
 		self.Add({'Epochs':mds.MaxLoops, 'Is3D':mds.Is3D, 'InitE':mds.InitialExaggeration, 
 			'FinalE':mds.ExaggerationFinal, 'PP':mds.PerplexityRatio, 'EpochTime':mds.EpochTime, 
-			'MapSpan':mds.GlyphSpan, 'TrainingTime':mds.TrainingTime})
+			'MapSpan':f'{mds.GlyphSpan:.3f}', 'TrainingTime':mds.TrainingTime})
 		return self		
 	@property
 	def Str(self):
@@ -683,10 +683,9 @@ def CreateProteinMaps(pList, samplingDist, maxItems, atlasName, tP):
 
 
 def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, winSize=10, 
-		gSize=0.7, gOpacity=0.2, tSNE=None, tP=None, intp=8,
+		gSize=0.7, gOpacity=0.2, tSNE=None, intp=8,
 		aaGroups='A', ftP=(33, 1024), staged=False, filterP=(0.0,2,0)):
 	pTable = vv.Dataset
-	ppl, initExag, finalExag = tSNE
 	waveCount, waveLen = ftP
 	t0 = time.time()
 
@@ -727,17 +726,20 @@ def ProteinMap2(pList, vType='lvFT', epochs=2000, is3D=False, save2Map=None, win
 		dt.RowSpecList[k].Disabled = False
 
 	mds = NewMds(dt, epochs=epochs, is3D=is3D, glyphSize=gSize, glyphOpacity=gOpacity, 
-		staged=staged, initExag=initExag, finalExag=finalExag, ppl=ppl)
+		staged=staged, ppl=tSNE[0], initExag=tSNE[1], finalExag=tSNE[2])
 
-	info = MapInfo({'Epochs':epochs, 'Is3D':is3D, 'InitE':initExag, 'FinalE':finalExag, 'PP':ppl})
-	info.Add({'vType':vType, 'aaG':aaGroups,  'pCnt':dt.Rows, 'PPn':round(dt.Rows*ppl, 2), 
-		'ftP':ftP, 'tP':tP, 'fP':filterP, 'wSz':winSize, 'intp':intp })
+	ii = MapInfo()
+	ii.MapType = 'P-Map'
+	ii.DsName = vv.Dataset.Name
+	ii.Epochs = epochs
+	ii.Is3D = is3D
+	ii.Add({'vType':vType, 'aaG':aaGroups,  'pCnt':dt.Rows, 'ftP':ftP, 'fP':filterP, 'wSz':winSize, 'intp':intp })
 
-	snMap = RunMds(mds, repeats=1, info=info)
+	snMap = RunMds(mds, repeats=1, info=ii)
 	snMap.Dataset = dt.ToDataset()
 	mds.Close()
-	info.Set('TM', round(time.time()-t0, 3))
-	snMap.Description = info.Str
+	ii.TM = round(time.time()-t0, 3)
+	ii.Save(snMap)
 
 	if save2Map:
 		vv.Dataset.AddMap(save2Map)
@@ -1554,10 +1556,11 @@ def ResetAtlas():
 		if cnt >= 6:
 			pp.ResetView(False)
 
-def ShowSubChains(selected):
+
+def GetSubChains(bList):
 	chList = {}
 	chainDict = {}
-	for b in selected:
+	for b in bList:
 		fs = b.Id.split('_')
 		id, i0, i1 = fs[0]+'_'+fs[1], int(fs[2]), int(fs[3])
 		if id in chList:
@@ -1570,6 +1573,10 @@ def ShowSubChains(selected):
 		for bd in ch:
 			bd.Type = b.Type
 		chainDict[b.Id] = ch
+	return chList, chainDict
+
+def ShowSubChains(bList):
+	chList, chainDict = GetSubChains(bList)
 	keyList = list(chainDict.keys())
 	vList = list(chainDict.values())
 	if vv.ModifierKeys.ControlPressed:

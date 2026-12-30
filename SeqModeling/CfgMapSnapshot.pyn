@@ -1,4 +1,4 @@
-#MenuLabels ShowData Scanning Info Smoothen Seq Open Web ChmX 3D 3Dx HideIPO MarkHelix MarkBeta \
+#MenuLabels ShowData Scanning Info DS Smoothen Seq Open Web ChmX 3D 3Dx HideIPO MarkHelix MarkBeta \
 # vsSz 'RNA/DNA' Align S2 ShCh ChMp LnCh VisSz
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
@@ -25,18 +25,23 @@ def MainMapSnapshot(label):
 		case 'ChmX':
 			pId = MapInfo(pp.Description).pId
 			ShowChimeraX(pId)
+		case 'DS':
+			ii = MapInfo(pp)
+			if ii.Has('DsName'):
+				vv.Folder.OpenDataset(ii.DsName)
 		case '3D':
-			ii = MapInfo(pp.Description)				
-			if ii.Has('pId'):
+			ii = MapInfo(pp.Description)
+			mpType = ii.Get('MapType')
+			if ii.Has('CNs') and ii.Has('pId'):
 				pId = ii.pId
 				chainNames = ii.Get('CNs').split('|') if ii.Has('CNs') else None
 				ShowPDB(pId, intp=8, includeHA=False, chainNames=chainNames) 
-			elif ii.Has('MapType') and ii.MapType=='P-Map':
+			elif mpType =='P-Map':
 				ShowProteinList(pp.SelectedItems, includeHA=False, intp=32, gsize=1.5, gopacity=0.5)		
-			else:
-				pId = pp.SelectedItems[0]
-				chainNames = GetChainName(pId)
-				ShowPDB(pId, intp=8, includeHA=False, chainNames=chainNames) 
+			elif mpType == 'SubChains':
+				chList, chDict = GetSubChains(pp.SelectedBodies)
+				for ch in chDict.values():
+					ShowBodyList(ch)			
 		case '3Dx':
 			info = MapInfo(pp.Description)				
 			if info.Has('pId'):
@@ -59,7 +64,11 @@ def MainMapSnapshot(label):
 		case 'S2':
 			SphereView(MapInfo(pp.Description).pId, unfolding = False)
 		case 'ShCh':
-			ShowSubChains(pp.SelectedBodies)
+			ii = MapInfo(pp)			
+			if ii.Get('MapType') == 'P-Map':
+				ExploreChainsLV(pp.SelectedItems)
+			else:
+				ShowSubChains(pp.SelectedBodies)
 		case 'ChMp':
 			SubChainMap(pp.GetSelectedBodies())
 		case 'VisSz':

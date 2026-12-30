@@ -57,7 +57,7 @@ def ShowProteinList(pList, includeHA=False, atName=None, gsize=1.0, gopacity=0.7
 		mp = ShowPDB(pId, chainNames=chainNames, includeHA=includeHA, flipping=True,
 				intp=intp, glyphSize=gsize, glyphOpacity=gopacity)
 		ii = MapInfo(mp)
-		ii.MapType = 'BodyMap'
+		ii.MapType = 'p3DMap'
 		ii.Save()
 		if mpSz:
 			mp.ResizeClient(mpSz[0], mpSz[1])
@@ -81,9 +81,9 @@ def GetChainName(pId):
 	if rowIdx >= 0:
 		return [ vv.Dataset.StringAt(rowIdx, 4) ]
 	else:
-		vv.Message(f'Cannot find chain {pId} in current dataset.')
+		vv.Message(f'GetChainName(): Cannot find chain {pId} in current dataset')
 		return None
-
+		
 def UnFoldProteinList(pList, includeHA=False, wholeComplex=False, tP = None, 
 		samplingDist=0,  atName=None, iconWidth=50, glyphSize=2.0):
 	t0 = time.time()
