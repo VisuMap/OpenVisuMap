@@ -130,7 +130,11 @@ def MainMain(menuKey):
 			ExploreMeanShift(pId)
 			#ExplorerMWM(pId)
 		case 'ShMp':
-			ExploreChainsLV(pList)
+			chList, vd = ExploreChainsLV(pList)
+			if ctrPressed:
+				chList = MergeChains(chList, pList, keepType=True)
+				vp = LoopAllChains(chList, pList)
+				vp.Tag.append(vd)
 		case 'MS':
 			MeanShiftSplit(pId)
 		case _:
@@ -138,8 +142,9 @@ def MainMain(menuKey):
 	if len(selected) == 1: vv.GroupManager.AddGroupLabels('PidHistory', [pId])
 
 def ExploreChainsLV(pList):
-	chList = [ Interpolate(LoadChain(pId), 8) for pId in pList ]
-	ExploreChainsLV0(chList, pList, winSize=7*4)
+	chList = [ Interpolate(LoadChain(pId), 8, hidIntp=True) for pId in pList ]
+	vd = ExploreChainsLV0(chList, pList, winSize=7*4)
+	return chList, vd
 
 def ExploreChainsLV0(chList, pList, winSize=7*4):
 	chKey = {chList[k]:pList[k] for k in range(len(pList))}
@@ -158,6 +163,7 @@ def ExploreChainsLV0(chList, pList, winSize=7*4):
 	vd.NormalizeView()
 	vd.ReferenceType = 0
 	vd.Show()
+	return vd
 
 def ExplorerMWM(pId):
 	bs = LoadChain(pId)

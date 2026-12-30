@@ -1579,15 +1579,15 @@ def ShowSubChains(bList):
 	chList, chainDict = GetSubChains(bList)
 	keyList = list(chainDict.keys())
 	vList = list(chainDict.values())
+	vd = ExploreChainsLV0(vList, keyList, winSize=28)
 	if vv.ModifierKeys.ControlPressed:
 		chList = MergeChains(vList, keyList, keepType=True)
-		LoopAllChains(chList, pp.SelectedItems)
-	ExploreChainsLV0(vList, keyList, winSize=28)
-	
-
+		vp = LoopAllChains(chList, pp.SelectedItems)
+		vp.Tag.append(vd)
+		
 def LoopAllChains(chainList, chIdList):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75, hSize=3)
-	idOfChain = {chainList[k]:chIdList[k] for k in range(chIdList.Count)}
+	idOfChain = {chainList[k]:chIdList[k] for k in range(len(chIdList))}
 	chainList = sorted( list(chainList), key=lambda ch: len(ch), reverse=True) 
 	for ch in chainList:
 		for k, b in enumerate(ch): 
@@ -1604,9 +1604,10 @@ def LoopAllChains(chainList, chIdList):
 	vp.StepSize = 1
 	vp.ScanningPause = 400
 	vp.StartScanning()
+	return vp
 
 def UpdateLoopChains():
-	mp, chs, idOfChain = pp.Tag
+	mp, chs, idOfChain, *rest = pp.Tag
 	chain = chs[int(pp.CurrentValue)]
 	if IsCreated(mp):
 		if mp.BodyList.Count == chain.Count:
@@ -1615,6 +1616,7 @@ def UpdateLoopChains():
 			mp.BodyList = chain
 			mp.Redraw()
 	chId = 	idOfChain[chain]
+	vv.SelectedItems = [chId]
 	mp.Title = f'Chain Length: {mp.BodyList.Count}; chId: {chId}'
 
 #Works as CreateSubChainMap() but assume the parent is a MapSnapshot map with sub-chains created by CreateSubChainMap().
