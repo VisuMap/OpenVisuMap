@@ -133,6 +133,7 @@ def MainMain(menuKey):
 			chList, vd = ExploreChainsLV(pList)
 			if ctrPressed:
 				chList = MergeChains(chList, pList, keepType=True)
+				CopyColumnId(vd, chList)
 				vp = LoopAllChains(chList, pList)
 				vp.Tag.append(vd)
 		case 'MS':
