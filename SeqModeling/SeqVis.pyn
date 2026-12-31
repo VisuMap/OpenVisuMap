@@ -1575,11 +1575,14 @@ def GetSubChains(bList):
 		chainDict[b.Id] = ch
 	return chList, chainDict
 
-def CopyColumnId(vd, chList):
+def AddChainLoopPanel(chList, pList, vd):
+	chList = MergeChains(chList, pList, keepType=True)
 	csList = vd.GetNumberTable().ColumnSpecList
 	for ch in chList:
 		for k, b in enumerate(ch): 
 			b.Id = csList[k].Id
+	vp = LoopAllChains(chList, pList)
+	vp.Tag.append(vd)
 
 def ShowSubChains(bList):
 	chList, chainDict = GetSubChains(bList)
@@ -1603,7 +1606,7 @@ def LoopAllChains(chainList, chIdList):
 		SetChainEnding(ch)
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
-	mp.ZoomByFactor(1.2)
+	mp.ZoomByFactor(0.99)
 	ii = MapInfo(mp)
 	ii.MapType = 'ChainMap'
 	ii.Save()

@@ -69,10 +69,7 @@ def MainMapSnapshot(label):
 				pList = pp.SelectedItems
 				chList, vd = ExploreChainsLV(pList)
 				if vv.ModifierKeys.ControlPressed:
-					chList = MergeChains(chList, pList, keepType=True)
-					CopyColumnId(vd, chList)
-					vp = LoopAllChains(chList, pList)
-					vp.Tag.append(vd)
+					AddChainLoopPanel(chList, pList, vd)
 			else:
 				ShowSubChains(pp.SelectedBodies)
 		case 'ChMp':

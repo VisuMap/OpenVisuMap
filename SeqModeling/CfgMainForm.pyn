@@ -1,5 +1,5 @@
 #MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
-# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS ShMp TT
+# P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq ChMp Hx MS ShCh TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
 vv.Import('SphericalProj.pyn')
@@ -129,13 +129,10 @@ def MainMain(menuKey):
 			#ExploreLocalVariance(pId)
 			ExploreMeanShift(pId)
 			#ExplorerMWM(pId)
-		case 'ShMp':
+		case 'ShCh':
 			chList, vd = ExploreChainsLV(pList)
 			if ctrPressed:
-				chList = MergeChains(chList, pList, keepType=True)
-				CopyColumnId(vd, chList)
-				vp = LoopAllChains(chList, pList)
-				vp.Tag.append(vd)
+				AddChainLoopPanel(chList, pList, vd)
 		case 'MS':
 			MeanShiftSplit(pId)
 		case _:
