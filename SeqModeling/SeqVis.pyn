@@ -1590,11 +1590,8 @@ def ShowSubChains(bList):
 	vList = list(chainDict.values())
 	vd = ExploreChainsLV0(vList, keyList, winSize=28)
 	if vv.ModifierKeys.ControlPressed:
-		chList = MergeChains(vList, keyList, keepType=True)
-		CopyColumnId(vd, chList)
-		vp = LoopAllChains(chList, pp.SelectedItems)
-		vp.Tag.append(vd)
-		
+		AddChainLoopPanel(vList, keyList, vd)
+
 def LoopAllChains(chainList, chIdList):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75, hSize=3)
 	idOfChain = {chainList[k]:chIdList[k] for k in range(len(chIdList))}
