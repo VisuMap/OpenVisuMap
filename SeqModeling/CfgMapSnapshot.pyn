@@ -67,9 +67,8 @@ def MainMapSnapshot(label):
 			ii = MapInfo(pp)			
 			if ii.Get('MapType') == 'P-Map':
 				pList = pp.SelectedItems
-				chList, vd = ExploreChainsLV(pList)
-				if vv.ModifierKeys.ControlPressed:
-					AddChainLoopPanel(chList, pList, vd)
+				chList = [ Interpolate(LoadChain(pId), 8, hidIntp=True) for pId in pList ]
+				ShowLocalVariance(chList, pList, showLoop=vv.ModifierKeys.ControlPressed)
 			else:
 				ShowSubChains(pp.SelectedBodies)
 		case 'ChMp':

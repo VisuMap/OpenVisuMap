@@ -1575,20 +1575,41 @@ def GetSubChains(bList):
 		chainDict[b.Id] = ch
 	return chList, chainDict
 
-def AddChainLoopPanel(chList, pList, vd):
-	chList = MergeChains(chList, pList, keepType=True)
-	csList = vd.GetNumberTable().ColumnSpecList
+def ExploreChainsLV(chList, pList, winSize=7*4):
+	chKey = {chList[k]:pList[k] for k in range(len(pList))}
+	chList = sorted( list(chList), key=lambda ch: len(ch), reverse=True)
+	lvList = []
 	for ch in chList:
-		for k, b in enumerate(ch): 
-			b.Id = csList[k].Id
-	vp = LoopAllChains(chList, pList)
-	vp.Tag.append(vd)
+		lvList.append( cs.LocalVariance0(ch, winSize) )
+	maxColumns = max([lv.Length for lv in lvList])
+	nt = New.NumberTable( len(lvList), maxColumns )
+	for row in range(nt.Rows):
+		ss.CopyDoubleArrays(lvList[row], nt.Matrix[row])
+		nt.RowSpecList[row].Id = chKey[chList[row]]
+	for k in range(nt.Columns):
+		nt.ColumnSpecList[k].Id = chList[0][k].Id
+	vd = New.ValueDiagram(nt)
+	vd.NormalizeView()
+	vd.ReferenceType = 0
+	vd.Show()
+	return vd
+
+def ShowLocalVariance(chList, pList, showLoop):
+	vd = ExploreChainsLV(chList, pList, winSize=7*4)
+	if showLoop:
+		chList = MergeChains(chList, pList, keepType=True)
+		csList = vd.GetNumberTable().ColumnSpecList
+		for ch in chList:
+			for k, b in enumerate(ch): 
+				b.Id = csList[k].Id
+		vp = LoopAllChains(chList, pList)
+		vp.Tag.append(vd)
 
 def ShowSubChains(bList):
 	chList, chainDict = GetSubChains(bList)
 	keyList = list(chainDict.keys())
 	vList = list(chainDict.values())
-	vd = ExploreChainsLV0(vList, keyList, winSize=28)
+	vd = ExploreChainsLV(vList, keyList, winSize=28)
 	if vv.ModifierKeys.ControlPressed:
 		AddChainLoopPanel(vList, keyList, vd)
 
