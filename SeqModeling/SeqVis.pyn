@@ -1603,7 +1603,7 @@ def LoopAllChains(chainList, chIdList):
 		SetChainEnding(ch)
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)
-	mp.ZoomByFactor(2.0)
+	mp.ZoomByFactor(1.2)
 	ii = MapInfo(mp)
 	ii.MapType = 'ChainMap'
 	ii.Save()
