@@ -70,7 +70,9 @@ def MainMapSnapshot(label):
 				chList = [ Interpolate(LoadChain(pId), 8, hidIntp=True) for pId in pList ]
 				ShowLocalVariance(chList, pList, showLoop=vv.ModifierKeys.ControlPressed)
 			else:
-				ShowSubChains(pp.SelectedBodies)
+				chList, chainDict = GetSubChains(pp.SelectedBodies)
+				ShowLocalVariance(list(chainDict.values()), list(chainDict.keys()), 
+					vv.ModifierKeys.ControlPressed)
 		case 'ChMp':
 			SubChainMap(pp.GetSelectedBodies())
 		case 'VisSz':

@@ -1,4 +1,4 @@
-#MenuLabels <Import> P-Map P-2D C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align Info SM SMx \
+#MenuLabels <Import> P-Map P-2D Info C0 C1 C2 C3 C4 C5 C6 DBSCAN BC ChmX RCSB CIF Align SM SMx \
 # P-S2 S2 UF bSp RMD TM Twt 3D 3Ds 3Dx 2D Lvt LD Sib P-Seq Hx MS ChMp ShCh TT
 vv.Import('SeqVis.pyn')
 vv.Import('PdbLoad.pyn')
@@ -211,9 +211,10 @@ MainMain(vv.EventSource.Item)
 
 '''
 
-ProteinMapLoop('pMap-C', epochs=2000, tSNE=(0.25, 6.0, 1.0), idxSlice=slice(2, 6))
+ProteinMapLoop('pMap-A', epochs=2000, tSNE=(0.25, 6.0, 1.0), idxSlice=slice(2, None))
+SubChainLoop('chMap-A', msP=(7,  50,0.5,5,  24,36,  320,1000,35), idxSlice=slice(2, None))
 
-SubChainLoop('MS-B', msP=(7,  50,0.5,5,  24,36,  320,1000,35), idxSlice=slice(2, None))
+SubChainLoop('chMap-10', msP=(7,  10,0.5,5,  24,36,  320,1000,35), idxSlice=slice(2, None))
 
 for dn in list(vv.Folder.DatasetNameList)[1:]:
 	ds = vv.Folder.OpenDataset(dn)

@@ -1605,13 +1605,6 @@ def ShowLocalVariance(chList, pList, showLoop):
 		vp = LoopAllChains(chList, pList)
 		vp.Tag.append(vd)
 
-def ShowSubChains(bList):
-	chList, chainDict = GetSubChains(bList)
-	keyList = list(chainDict.keys())
-	vList = list(chainDict.values())
-	vd = ExploreChainsLV(vList, keyList, winSize=28)
-	if vv.ModifierKeys.ControlPressed:
-		AddChainLoopPanel(vList, keyList, vd)
 
 def LoopAllChains(chainList, chIdList):
 	mp = ShowBodyList(None, gSize=2.0, gOpacity=0.75, hSize=3)
