@@ -1083,22 +1083,34 @@ namespace VisuMap {
 
         // works like LocalVariance(), but without smoothening step
         public double[] LocalVariance0(IList<IBody> bs, int winSize) {
-            double[] varList = new double[bs.Count];
+            int L = bs.Count;
+            double[] varList = new double[L];
             var P = bs.Select(b => b.ToV3()).ToArray();
             var M = MovingWindowMean0(P, winSize);
             int ws = 4 * winSize;
-            MT.Loop(0, varList.Length, k => {
+            var HEAD = 2 * M[0];
+            var TAIL = 2 * P[L - 1];
+            MT.Loop(0, L, k => {
                 int left = k - ws;
                 int right = k + ws;
-                if (left < 0) {
-                    left = -left;
-                    left = Math.Min(left, M.Length - 1);
-                }
-                if (right >= P.Length) {
-                    right = 2 * P.Length - right - 1;
-                    right = Math.Max(0, right);
-                }
-                varList[k] = Vector3.Distance(M[left], P[right]);
+                var xM = (left >= 0) ? M[left] : (HEAD - M[Math.Min(L - 1, -left)]);
+                var xP = (right < L) ? P[right] : (TAIL - P[Math.Max(0, 2 * L - right - 1)]);
+                varList[k] = Vector3.Distance(xM, xP);
+            });
+            return varList;
+        }
+
+        public double[] LocalVarianceLeft(IList<IBody> bs, int winSize) {
+            int L = bs.Count;
+            double[] varList = new double[L];
+            var P = bs.Select(b => b.ToV3()).ToArray();
+            var M = MovingWindowMean0(P, winSize);
+            MT.Loop(0, L, k => {
+                int left = k - winSize;
+                int right = k;
+                var xM = (left >= 0) ? M[left] : (2 * M[0] - M[-left]);
+                var xP = (right < L) ? P[right] : (2 * P[L - 1] - P[2 * L - right - 1]);
+                varList[k] = Vector3.Distance(xM, xP);
             });
             return varList;
         }
@@ -1109,18 +1121,11 @@ namespace VisuMap {
         }
 
         public void LocalVarianceFT(List<List<IBody>> chList, INumberTable tm, int winSize, int intp, double[][] Matrix) {
-            MT.Loop(0, chList.Count, k => {                   
+            MT.Loop(0, chList.Count, k => {
                 List<IBody> bList = (intp > 0) ? Interpolate3D(chList[k], intp, 0) : chList[k];
                 var vs = LocalVariance0(bList, winSize);
                 double[] R = Matrix[k];
                 FourierTransVector(tm, vs, R);
-                /*
-                if ( vs.Length > 400 ) {
-                    double f = (vs.Length - 400.0) / 200.0;
-                    for (int col = 0; col < R.Length; col++)
-                        R[col] /= f;
-                }
-                */
             });
         }
 

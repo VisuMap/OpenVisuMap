@@ -41,13 +41,14 @@ def	MeanShiftSplit(pId):
 	mp = ShowBodyList(bs, normalize=False)
 	mp.CentralizeView()
 	mp.ZoomByFactor(0.7)
+	mp.Title = 'MeanShift smoothened'
 	bv = NewBarView(bs)
 	bv.AutoScaling = False
 	bv.UpperLimit = 60
 	bv.LowerLimit = 0
 	bv.ResizeClient(3200, 600)
 	bv.ReferenceType = 4
-	bv.Title = 'MeanShifted'
+	bv.Title = 'MeanShift local variance'
 	ii = MapInfo()
 	ii.pId = pId
 	ii.wsMS = 50
@@ -110,6 +111,8 @@ def UpdateMS(vp, init=False):
 		vList[k+1] = v
 	bv.SetValues( vList )
 	bv.ReferenceValue = ii.varThr
+
+
 	secList = cs.MeanShiftChain(vList, varThr=ii.varThr, minLen=320, maxLen=4320)
 	for p in bv.ItemList: p.Group = 15
 	for i in range(0, len(secList), 2):
@@ -273,14 +276,13 @@ def ExploreBends(pId):
 
 
 def ExploreLocalVariance(pId):
-	INTP = 8
 	if type(pId) is str:
 		bList = LoadChain(pId)
-		bList = Interpolate(bList, intp=INTP, hidIntp=True)
+		bList = Interpolate(bList, intp=8, hidIntp=True)
 	else:
 		bList = pId
 		pId = 'xxxx'
-	info = MapInfo({'pId':pId, 'intp':INTP})
+	info = MapInfo({'pId':pId, 'intp':8})
 	for b in bList: 
 		b.Type = 3 if b.Id[0] == 'i' else 15
 	cs.NormalizeChain(bList, -1, True)
@@ -303,9 +305,10 @@ def UpdateBarView():
 		else:
 			winSize += arg*INTP
 			winSize = max(0,winSize)
-	bv.Tag[2] = winSize
+	bv.Tag[2] = winSize	
 	vList = cs.LocalVariance(bList, winSize)
-	cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
+    #cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
+	#vList = cs.LocalVarianceLeft(bList, winSize)
 	bv.SetValues( vList )
 	bv.Redraw()
 	vv.SelectedItems = [p.Id for p in bv.ItemList if p.Value >= bv.ReferenceValue ]
