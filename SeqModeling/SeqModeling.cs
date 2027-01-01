@@ -1094,7 +1094,7 @@ namespace VisuMap {
                 int left = k - ws;
                 int right = k + ws;
                 var xM = (left >= 0) ? M[left] : (HEAD - M[Math.Min(L - 1, -left)]);
-                var xP = (right < L) ? P[right] : (TAIL - P[Math.Max(0, 2 * L - right - 1)]);
+                var xP = (right < L) ? P[right] : (TAIL - P[Math.Max(0, 2 * L - right - 2)]);
                 varList[k] = Vector3.Distance(xM, xP);
             });
             return varList;
@@ -1109,7 +1109,7 @@ namespace VisuMap {
                 int left = k - winSize;
                 int right = k;
                 var xM = (left >= 0) ? M[left] : (2 * M[0] - M[-left]);
-                var xP = (right < L) ? P[right] : (2 * P[L - 1] - P[2 * L - right - 1]);
+                var xP = (right < L) ? P[right] : (2 * P[L - 1] - P[2 * L - right - 2]);
                 varList[k] = Vector3.Distance(xM, xP);
             });
             return varList;
