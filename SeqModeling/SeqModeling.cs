@@ -896,10 +896,10 @@ namespace VisuMap {
             while (k < L) {
                 int k1 = 0, k2 = 0;
                 if (vs[k] > varThr) {
-                    double v = vs[k];
+                    double mx = vs[k];
                     for (k1 = k + 1; k1 < L; k1++) {
-                        if (vs[k1] > v) {
-                            v = vs[k1];
+                        if (vs[k1] > mx) {
+                            mx = vs[k1];
                         } else {
                             idxList.Add(k1 - 1);
                             break;
@@ -911,6 +911,8 @@ namespace VisuMap {
                             break;
                         }
                     }
+                    if (k2 == L)
+                        k = L;
                 } else {
                     k += 1;
                 }
@@ -1057,26 +1059,23 @@ namespace VisuMap {
         }
 
         public double[] LocalVariance(IList<IBody> bs, int winSize) {
-            double[] varList = new double[bs.Count];
+            int L = bs.Count;
+            double[] varList = new double[L];
             var P = bs.Select(b => b.ToV3()).ToArray();
             const int INTP = 8;  // Interpolation of 8 is assumed.
             // smoothen out the alpha helixes (non-informative.) 1.8*2 = 3.6 is the number of polypeptides per turn.
             // Moving window
-            var Q = MovingWindowMean0(P, (int)(1.8*INTP));  
+            var Q = MovingWindowMean0(P, (int)(1.8 * INTP));
             var M = MovingWindowMean0(Q, winSize);
-            int ws = 4*winSize;
-            MT.Loop(0, varList.Length, k => {
+            int ws = 4 * winSize;
+            var HEAD = 2 * M[0];
+            var TAIL = 2 * Q[L - 1];
+            MT.Loop(0, L, k => {
                 int left = k - ws;
                 int right = k + ws;
-                if (left < 0) {
-                    left = -left;
-                    left = Math.Min(left, M.Length - 1);
-                }
-                if (right >= Q.Length) {
-                    right = 2 * Q.Length - right - 1;
-                    right = Math.Max(0, right);
-                }
-                varList[k] = Vector3.Distance(M[left], Q[right]);
+                var xM = (left >= 0) ? M[left] : (HEAD - M[Math.Min(L - 1, -left)]);
+                var xQ = (right < L) ? Q[right] : (TAIL - Q[Math.Max(0, 2 * L - right - 2)]);
+                varList[k] = Vector3.Distance(xM, xQ);
             });
             return varList;
         }

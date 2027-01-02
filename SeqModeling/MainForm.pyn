@@ -308,9 +308,10 @@ def UpdateBarView():
 	bv.Tag[2] = winSize	
 	#vList = cs.LocalVariance(bList, winSize)
 	#cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
-	vList = cs.LocalVariance0(bList, winSize)
-	cs.MWMean(vList, 18)  # smoothen the local-variance spectrum.
-	#vList = cs.LocalVarianceLeft(bList, winSize)
+	#vList = cs.LocalVariance0(bList, winSize)
+	#cs.MWMean(vList, 18)  # smoothen the local-variance spectrum.
+	vList = cs.LocalVarianceLeft(bList, winSize)
+	cs.MWMean(vList, 18)
 	bv.SetValues( vList )
 	bv.Redraw()
 	vv.SelectedItems = [p.Id for p in bv.ItemList if p.Value >= bv.ReferenceValue ]
