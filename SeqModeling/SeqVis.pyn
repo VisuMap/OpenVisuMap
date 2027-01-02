@@ -1613,7 +1613,12 @@ def LoopAllChains(chainList, chIdList):
 	for ch in chainList:
 		for k, b in enumerate(ch): 
 			if k != 0 and k != len(ch)-1:
-				b.Type = 1
+				if b.Name[0] == 'r':
+					b.Type = 99
+				elif b.Name[0] == 'd':
+					b.Type = 97
+				else:
+					b.Type = 1
 		SetChainEnding(ch)
 	mp.BodyList = chainList[0]
 	mp.CentralizeView(False)

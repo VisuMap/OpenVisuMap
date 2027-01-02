@@ -306,8 +306,10 @@ def UpdateBarView():
 			winSize += arg*INTP
 			winSize = max(0,winSize)
 	bv.Tag[2] = winSize	
-	vList = cs.LocalVariance(bList, winSize)
-    #cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
+	#vList = cs.LocalVariance(bList, winSize)
+	#cs.MWMean(vList, 36)  # smoothen the local-variance spectrum.
+	vList = cs.LocalVariance0(bList, winSize)
+	cs.MWMean(vList, 18)  # smoothen the local-variance spectrum.
 	#vList = cs.LocalVarianceLeft(bList, winSize)
 	bv.SetValues( vList )
 	bv.Redraw()
